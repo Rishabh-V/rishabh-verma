@@ -11,6 +11,10 @@ import { withBase } from "../utils/paths";
 
 const { src, alt, class: className, priority = false, variant = "editorial" } = Astro.props;
 const imageSrc = withBase(src);
+const mobileHeroSrc =
+  variant === "hero" && src.endsWith("hero.jpg") ? withBase(src.replace(/hero\.jpg$/, "hero-640.jpg")) : undefined;
+const heroSrcSet =
+  mobileHeroSrc && mobileHeroSrc !== imageSrc ? `${mobileHeroSrc} 640w, ${imageSrc} 800w` : undefined;
 const placeholderSrc = withBase("/images/placeholders/portrait-placeholder.svg");
 ---
 
@@ -27,11 +31,13 @@ const placeholderSrc = withBase("/images/placeholders/portrait-placeholder.svg")
     {variant === "hero" ? (
       <div class="hero-portrait-aspect">
         <img
-          src={imageSrc}
+          src={mobileHeroSrc ?? imageSrc}
+          srcset={heroSrcSet}
+          sizes={heroSrcSet ? "(max-width: 1023px) min(90vw, 20rem), 340px" : undefined}
           alt={alt}
           class="hero-portrait-img"
           loading={priority ? "eager" : "lazy"}
-          decoding={priority ? "sync" : "async"}
+          decoding="async"
           fetchpriority={priority ? "high" : undefined}
           width="800"
           height="1000"

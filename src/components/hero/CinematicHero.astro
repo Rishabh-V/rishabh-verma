@@ -20,13 +20,13 @@ const { heroHeadline, roleLine } = profile;
 
 <section class="hero-stage relative border-b border-[var(--border)]">
   <HeroBackground />
-  <HeroSignalField client:idle />
+  <HeroSignalField client:media="(min-width: 1024px)" />
   <div class="shell hero-stage__inner">
     <div class="hero-layout">
       <div class="hero-layout__copy">
         <header class="hero-layout__head">
           <HeroHeadlineMotion
-            client:load
+            client:media="(min-width: 1024px)"
             before={heroHeadline.before}
             accent={heroHeadline.accent}
             after={heroHeadline.after}
@@ -34,7 +34,7 @@ const { heroHeadline, roleLine } = profile;
           />
         </header>
 
-          <HeroChoreography client:idle>
+          <HeroChoreography client:media="(min-width: 1024px)">
           <div class="hero-lede">
             <p class="hero-lede__lead" data-hero-part>{profile.heroLead}</p>
             <p class="hero-lede__body" data-hero-part>
@@ -47,7 +47,7 @@ const { heroHeadline, roleLine } = profile;
       </div>
 
       <aside class="hero-layout__media" aria-label="Portrait">
-        <PortraitFloat client:idle>
+        <PortraitFloat client:media="(min-width: 1024px)">
           <PortraitFrame
             src={profile.portrait.hero}
             alt={profile.portrait.heroAlt}
@@ -60,7 +60,7 @@ const { heroHeadline, roleLine } = profile;
       {
         featuredArticle && (
           <div class="hero-layout__featured">
-            <HeroTiltCard client:idle className="w-full">
+            <HeroTiltCard client:media="(min-width: 1024px)" className="w-full">
               <FeaturedArticleSpotlight article={featuredArticle} layout="banner" />
             </HeroTiltCard>
           </div>
@@ -292,7 +292,7 @@ const { heroHeadline, roleLine } = profile;
     opacity: 1;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
     .hero-scroll__arrow {
       animation: hero-scroll-nudge 1.8s ease-in-out infinite;
     }
