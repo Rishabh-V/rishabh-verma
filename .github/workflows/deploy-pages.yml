@@ -29,6 +29,9 @@ jobs:
         run: npm ci
       - name: Build
         env:
+          # Use repo Variable ASTRO_BASE=/ and ASTRO_SITE=https://rishabh-verma.in after custom domain is live.
+          ASTRO_BASE: ${{ vars.ASTRO_BASE }}
+          ASTRO_SITE: ${{ vars.ASTRO_SITE }}
           SOCIAL_RSS_LINKEDIN_URL: ${{ secrets.SOCIAL_RSS_LINKEDIN_URL }}
           SOCIAL_RSS_X_URL: ${{ secrets.SOCIAL_RSS_X_URL }}
           PUBLIC_ANALYTICS_PROVIDER: ${{ vars.PUBLIC_ANALYTICS_PROVIDER }}
