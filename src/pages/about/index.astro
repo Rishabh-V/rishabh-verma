@@ -8,12 +8,36 @@ import { aboutExploreLinks } from "../../data/navigation";
 import AboutRecognition from "../../components/AboutRecognition.astro";
 import CareerHubSection from "../../components/CareerHubSection.astro";
 import BooksHubSection from "../../components/BooksHubSection.astro";
+import PressArchiveSection from "../../components/PressArchiveSection.astro";
+import RecentPostsSection from "../../components/RecentPostsSection.astro";
+import { aboutPageSchema, breadcrumbSchema } from "../../utils/schema";
 
 const title = "About";
 const description = profile.aboutPageDescription;
+const seoTitle = "About Rishabh Verma — Engineering Leader & Author";
+const seoDescription =
+  "Rishabh Verma is a senior engineering leader and technical author. Nearly two decades building platforms, tools, and teams at Microsoft, Google, and Wayfair.";
 ---
 
-<PageLayout title={title} description={description} path="/about/" eyebrow="About" wide descriptionOneLine compact>
+<PageLayout
+  title={title}
+  description={description}
+  seoTitle={seoTitle}
+  seoDescription={seoDescription}
+  image="/images/profile/intro.jpg"
+  path="/about/"
+  eyebrow="About"
+  wide
+  descriptionOneLine
+  compact
+  schemaExtra={[
+    aboutPageSchema(seoDescription),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "About", path: "/about/" },
+    ]),
+  ]}
+>
   <div class="hub-page about-page not-prose">
     <section class="about-intro" aria-labelledby="about-lead">
       <div class="about-hero">
@@ -66,6 +90,11 @@ const description = profile.aboutPageDescription;
     </section>
 
     <AboutRecognition />
+
+    <div class="about-feed">
+      <PressArchiveSection variant="embed" headingId="about-press-archive" />
+      <RecentPostsSection variant="embed" headingId="about-recent-posts" />
+    </div>
   </div>
 
   <aside class="about-personal" aria-labelledby="about-beyond-heading">
@@ -291,6 +320,14 @@ const description = profile.aboutPageDescription;
     .about-explore {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
+  }
+
+  .about-feed {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.35rem, 2.6vw, 1.85rem);
+    padding-top: clamp(0.85rem, 1.6vw, 1.1rem);
+    border-top: 1px solid color-mix(in srgb, var(--border) 93%, var(--accent));
   }
 
   .about-personal {

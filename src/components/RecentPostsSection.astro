@@ -1,0 +1,258 @@
+---
+import {
+  linkedinPosts,
+  xPosts,
+  socialFeedMeta,
+  socialProfileLinks,
+} from "../data/socialFeed";
+
+interface Props {
+  /** Full Updates page vs block under About */
+  variant?: "page" | "embed";
+  headingId?: string;
+}
+
+const { variant = "page", headingId = "recent-posts" } = Astro.props;
+const isEmbed = variant === "embed";
+
+function formatDate(iso: string) {
+  const d = new Date(`${iso}T12:00:00`);
+  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
+
+function formatSyncedAt(iso: string | null) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+const syncedLabel = isEmbed ? null : formatSyncedAt(socialFeedMeta.syncedAt);
+
+type FeedBlock = {
+  id: string;
+  title: string;
+  profileHref: string;
+  platform: "linkedin" | "x";
+  posts: typeof linkedinPosts;
+};
+
+const blocks: FeedBlock[] = [
+  {
+    id: isEmbed ? "about-linkedin-feed" : "linkedin-feed",
+    title: "LinkedIn",
+    profileHref: socialProfileLinks.linkedin,
+    platform: "linkedin",
+    posts: linkedinPosts,
+  },
+  {
+    id: isEmbed ? "about-x-feed" : "x-feed",
+    title: "X",
+    profileHref: socialProfileLinks.x,
+    platform: "x",
+    posts: xPosts,
+  },
+];
+
+function platformLabel(platform: "x" | "linkedin") {
+  return platform === "x" ? "X" : "LinkedIn";
+}
+---
+
+<section class:list={["recent-posts", isEmbed && "recent-posts--embed hub-embed"]} aria-labelledby={headingId}>
+  <div class:list={["writing-archive-band__head", isEmbed && "hub-embed__head recent-posts__head"]}>
+    <div class="writing-archive-band__titles">
+      <h2 id={headingId} class:list={[isEmbed ? "secondary-section-title" : "writing-archive-band__title"]}>
+        Recent posts
+      </h2>
+      {syncedLabel && <p class="writing-archive-band__meta">Synced {syncedLabel}</p>}
+    </div>
+  </div>
+
+  <div class="recent-posts__columns">
+    {
+      blocks.map((block) => (
+        <section class="recent-posts__column" aria-labelledby={block.id}>
+          <header class="recent-posts__column-head">
+            <h3 id={block.id} class="recent-posts__column-title">
+              {block.title}
+            </h3>
+            <a
+              href={block.profileHref}
+              class="recent-posts__profile-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Profile ↗
+            </a>
+          </header>
+
+          {block.posts.length === 0 ? (
+            <p class="recent-posts__empty">
+              No posts yet. Run <code>npm run sync:social</code> after setting the RSS URL for {block.title}.
+            </p>
+          ) : (
+            <ul class="recent-posts__list" role="list">
+              {block.posts.map((post) => (
+                <li>
+                  <a href={post.href} class="recent-posts__card" target="_blank" rel="noopener noreferrer">
+                    <span class="recent-posts__top">
+                      <span class="recent-posts__platform">{platformLabel(post.platform)}</span>
+                      <time class="recent-posts__date" datetime={post.date}>
+                        {formatDate(post.date)}
+                      </time>
+                      <span class="recent-posts__arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </span>
+                    <p class="recent-posts__text">{post.text}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .recent-posts--embed .recent-posts__head {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .recent-posts__columns {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .recent-posts__columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 1.5rem;
+      align-items: start;
+    }
+  }
+
+  .recent-posts__column-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .recent-posts__column-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .recent-posts__profile-link {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .recent-posts__profile-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .recent-posts__empty {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--muted);
+    border-radius: 0.85rem;
+    border: 1px dashed color-mix(in srgb, var(--border) 88%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 28%, var(--bg));
+  }
+
+  .recent-posts__empty code {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--ink);
+  }
+
+  .recent-posts__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .recent-posts__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--border) 90%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 34%, var(--bg));
+    text-decoration: none;
+    color: inherit;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .recent-posts__card:hover {
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+    background: color-mix(in srgb, var(--surface) 48%, var(--bg));
+    transform: translateY(-1px);
+  }
+
+  .recent-posts__top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .recent-posts__platform {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .recent-posts__date {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .recent-posts__arrow {
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .recent-posts__text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+</style>
