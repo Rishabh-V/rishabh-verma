@@ -1,0 +1,35 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import TopicHubPage from "../../components/topics/TopicHubPage.astro";
+import { getTopicBySlug } from "../../data/topics";
+import { getCollection } from "astro:content";
+import { writingNav } from "../../data/navigation";
+import { breadcrumbSchema, collectionPageSchema } from "../../utils/schema";
+
+const topic = getTopicBySlug("system-design")!;
+const articles = await getCollection("articles");
+const perspectives = await getCollection("perspectives");
+---
+
+<PageLayout
+  title={topic.label}
+  description={topic.seoDescription}
+  path={topic.hubPath}
+  eyebrow="Topic hub"
+  wide
+  compact
+  schemaExtra={[
+    collectionPageSchema({
+      name: topic.label,
+      description: topic.seoDescription,
+      path: topic.hubPath,
+    }),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: writingNav.label, path: writingNav.href },
+      { name: topic.label, path: topic.hubPath },
+    ]),
+  ]}
+>
+  <TopicHubPage topic={topic} articles={articles} perspectives={perspectives} />
+</PageLayout>

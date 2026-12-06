@@ -1,0 +1,20 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import CareerHubSection from "../../components/CareerHubSection.astro";
+import { careerPage } from "../../data/secondaryPages";
+
+const title = "Career";
+const { description } = careerPage;
+---
+
+<PageLayout title={title} description={description} path="/career/" eyebrow="Career" wide compact>
+  <div class="hub-page secondary-page not-prose">
+    <CareerHubSection />
+  </div>
+</PageLayout>
+
+<style>
+  .secondary-page {
+    margin-top: -0.25rem;
+  }
+</style>

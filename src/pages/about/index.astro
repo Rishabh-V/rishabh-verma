@@ -1,0 +1,353 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import PortraitFrame from "../../components/PortraitFrame.astro";
+import { profile } from "../../data/profile";
+import { devotion } from "../../data/devotion";
+import { aboutExploreLinks } from "../../data/navigation";
+import AboutRecognition from "../../components/AboutRecognition.astro";
+import CareerHubSection from "../../components/CareerHubSection.astro";
+import BooksHubSection from "../../components/BooksHubSection.astro";
+
+const title = "About";
+const description = profile.aboutPageDescription;
+---
+
+<PageLayout title={title} description={description} path="/about/" eyebrow="About" wide descriptionOneLine compact>
+  <div class="hub-page about-page not-prose">
+    <section class="about-intro" aria-labelledby="about-lead">
+      <div class="about-hero">
+        <PortraitFrame
+          src={profile.portrait.intro}
+          alt={profile.portrait.introAlt}
+          class="about-hero__portrait"
+          variant="editorial"
+        />
+        <div class="about-hero__copy">
+          <p class="about-hero__principles">{profile.aboutPrinciplesLine}</p>
+          <div class="about-prose">
+            <p id="about-lead">{profile.aboutBelief}</p>
+            {profile.aboutNarrative.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p class="about-intro__outcome">{profile.aboutOutcome}</p>
+    </section>
+
+    <div class="about-embed-sections">
+      <CareerHubSection variant="embed" />
+      <BooksHubSection variant="embed" />
+    </div>
+
+    <section class="about-proof" aria-labelledby="about-credentials-heading">
+      <h2 id="about-credentials-heading" class="about-section-title">At a glance</h2>
+      <ul class="about-credentials" role="list">
+        {
+          profile.aboutCredentials.map((item) => (
+            <li class="about-credentials__item">
+              <span class="about-credentials__label">{item.label}</span>
+              <span class="about-credentials__detail">{item.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <nav class="about-explore" aria-label="Explore this site">
+        {
+          aboutExploreLinks.map((link) => (
+            <a href={link.href} class="about-explore__link">
+              <span class="about-explore__label">{link.label}</span>
+              <span class="about-explore__hint">{link.hint}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </section>
+
+    <AboutRecognition />
+  </div>
+
+  <aside class="about-personal" aria-labelledby="about-beyond-heading">
+    <div class="about-personal__inner">
+      <p id="about-beyond-heading" class="about-personal__kicker">Beyond work</p>
+      <p class="about-personal__body">
+        I study the Bhagavad Gita and write privately about what it teaches—discipline, equanimity, and work done
+        without attachment to outcome. You can read a curated slice on{" "}
+        <a href={devotion.path} class="about-personal__link">{devotion.pageTitle}</a>.
+      </p>
+    </div>
+  </aside>
+</PageLayout>
+
+<style>
+  .about-page {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: -0.5rem;
+  }
+
+  .about-intro {
+    margin-bottom: clamp(0.9rem, 1.8vw, 1.2rem);
+  }
+
+  .about-embed-sections {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.1rem, 2.2vw, 1.5rem);
+    margin-bottom: clamp(0.9rem, 1.8vw, 1.2rem);
+    padding-top: clamp(0.65rem, 1.3vw, 0.85rem);
+    border-top: 1px solid color-mix(in srgb, var(--border) 90%, var(--accent));
+  }
+
+  .about-embed-sections :global(.career-hub--embed) {
+    padding-bottom: clamp(0.65rem, 1.3vw, 0.85rem);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 93%, var(--accent));
+  }
+
+  .about-embed-sections :global(.career-hub),
+  .about-embed-sections :global(.books-hub) {
+    margin: 0;
+  }
+
+  .about-proof {
+    margin-bottom: clamp(0.75rem, 1.5vw, 1rem);
+    padding-top: clamp(0.65rem, 1.3vw, 0.85rem);
+    border-top: 1px solid color-mix(in srgb, var(--border) 93%, var(--accent));
+  }
+
+  .about-hero {
+    display: grid;
+    gap: clamp(0.9rem, 2vw, 1.25rem);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .about-hero {
+      grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+      column-gap: clamp(1.25rem, 2.5vw, 2rem);
+    }
+  }
+
+  .about-hero__portrait {
+    max-width: 18rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 900px) {
+    .about-hero__portrait {
+      margin-inline: 0;
+      max-width: 100%;
+    }
+  }
+
+  .about-hero__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .about-hero__principles {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.08rem, 1.85vw, 1.3rem);
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    text-wrap: pretty;
+  }
+
+  .about-prose {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: clamp(0.6rem, 1.5vw, 0.85rem);
+    padding-top: clamp(0.65rem, 1.5vw, 0.85rem);
+    border-top: 1px solid color-mix(in srgb, var(--border) 90%, var(--accent));
+  }
+
+  .about-prose p {
+    margin: 0;
+    font-size: clamp(0.95rem, 1.1vw, 1.02rem);
+    line-height: 1.65;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .about-intro__outcome {
+    margin: clamp(0.65rem, 1.5vw, 0.9rem) 0 0;
+    padding: clamp(0.9rem, 1.8vw, 1.1rem) clamp(1rem, 2vw, 1.25rem);
+    width: 100%;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+    background: color-mix(in srgb, var(--surface) 42%, var(--bg));
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 1.55vw, 1.22rem);
+    font-weight: 600;
+    line-height: 1.48;
+    letter-spacing: -0.018em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  .about-section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.55vw, 1.3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .about-credentials {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  @media (min-width: 640px) {
+    .about-credentials {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .about-credentials {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .about-credentials__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.8rem 0.95rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--border) 88%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 40%, var(--bg));
+  }
+
+  .about-credentials__label {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .about-credentials__detail {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .about-explore {
+    margin-top: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .about-explore {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .about-explore__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .about-explore__link:hover {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  }
+
+  .about-explore__label {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .about-explore__hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 900px) {
+    .about-explore {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  .about-personal {
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    max-width: 100vw;
+    margin: clamp(0.85rem, 1.6vw, 1.15rem) 0 0;
+    margin-left: -50vw;
+    padding: clamp(1rem, 2vw, 1.35rem) clamp(1.25rem, 5vw, 2.5rem);
+    padding-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
+    margin-bottom: calc(-1 * clamp(1.15rem, 2.2vw, 1.65rem));
+    border-block: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+    background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  }
+
+  .about-personal__inner {
+    width: min(100%, 82.5rem);
+    margin-inline: auto;
+    display: grid;
+    gap: 0.65rem;
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .about-personal__inner {
+      grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
+      gap: clamp(1rem, 2.5vw, 2.5rem);
+      align-items: baseline;
+    }
+  }
+
+  .about-personal__kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .about-personal__body {
+    margin: 0;
+    max-width: none;
+    font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+    line-height: 1.6;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .about-personal__link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .about-personal__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

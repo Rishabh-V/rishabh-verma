@@ -1,0 +1,47 @@
+name: Sync social feeds
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-social-feed
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Fetch RSS into generated JSON
+        env:
+          SOCIAL_RSS_LINKEDIN_URL: ${{ secrets.SOCIAL_RSS_LINKEDIN_URL }}
+          SOCIAL_RSS_X_URL: ${{ secrets.SOCIAL_RSS_X_URL }}
+        run: npm run sync:social
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- src/data/social-posts.generated.json; then
+            echo "No social feed changes."
+            exit 0
+          fi
+          git add src/data/social-posts.generated.json
+          git commit -m "$(cat <<'EOF'
+chore: refresh social posts from RSS
+
+EOF
+)"
+          git push

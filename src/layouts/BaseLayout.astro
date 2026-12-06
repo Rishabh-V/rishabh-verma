@@ -1,0 +1,101 @@
+---
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/global.css";
+import { profile } from "../data/profile";
+import { writingNav } from "../data/navigation";
+import type { SeoProps } from "../utils/seo";
+import { seoTags, withSiteUrl } from "../utils/seo";
+import { personSchema, websiteSchema, jsonLdString } from "../utils/schema";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import ThemeInit from "../components/ThemeInit.astro";
+import Analytics from "../components/Analytics.astro";
+import ScrollProgress from "../components/motion/ScrollProgress";
+
+interface Props extends Pick<SeoProps, "title" | "description" | "path" | "image" | "noindex" | "ogType" | "article"> {
+  schemaExtra?: object | object[];
+  /** Preload a hero/LCP image (homepage portrait) */
+  preloadImage?: string;
+}
+
+const { title, description, path = "/", image, noindex, ogType, article, schemaExtra, preloadImage } = Astro.props;
+const seo = seoTags({ title, description, path, image, noindex, ogType, article });
+const schemas = [personSchema(), websiteSchema(), ...(schemaExtra ? (Array.isArray(schemaExtra) ? schemaExtra : [schemaExtra]) : [])];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <ThemeInit />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="author" content={profile.name} />
+    <meta name="robots" content={seo.robots} />
+    <meta name="theme-color" content="#080d17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href={seo.canonical} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${profile.name} — ${writingNav.label}`}
+      href={withSiteUrl("/rss.xml")}
+    />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={seo.og.title} />
+    <meta property="og:description" content={seo.og.description} />
+    <meta property="og:url" content={seo.og.url} />
+    <meta property="og:image" content={seo.og.image} />
+    <meta property="og:type" content={seo.og.type} />
+    {
+      seo.article && (
+        <>
+          <meta property="article:published_time" content={seo.article.publishedTime} />
+          {seo.article.modifiedTime && (
+            <meta property="article:modified_time" content={seo.article.modifiedTime} />
+          )}
+          {seo.article.author && <meta property="article:author" content={seo.article.author} />}
+          {seo.article.section && <meta property="article:section" content={seo.article.section} />}
+        </>
+      )
+    }
+    <meta name="twitter:card" content={seo.twitter.card} />
+    <meta name="twitter:site" content="@VermaRishabh" />
+    <meta name="twitter:creator" content="@VermaRishabh" />
+    <meta name="twitter:title" content={seo.twitter.title} />
+    <meta name="twitter:description" content={seo.twitter.description} />
+    <meta name="twitter:image" content={seo.twitter.image} />
+    {
+      preloadImage && (
+        <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+      )
+    }
+    <script type="application/ld+json" set:html={jsonLdString(schemas)} />
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen flex flex-col antialiased">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <ScrollProgress client:idle />
+    <Header />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <Analytics />
+  </body>
+</html>

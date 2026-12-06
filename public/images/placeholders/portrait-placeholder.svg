@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 700" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="560" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111C2D"/>
+      <stop offset="0.55" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#080D17"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="120" y1="0" x2="480" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#80B7FF" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#80B7FF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#80B7FF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.65" cy="0.25" r="0.55">
+      <stop stop-color="#80B7FF" stop-opacity="0.25"/>
+      <stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="560" height="700" fill="url(#sky)"/>
+  <rect width="560" height="700" fill="url(#glow)"/>
+  <path d="M-40 120 L420 700 L520 700 L200 40 Z" fill="url(#beam)" opacity="0.9"/>
+  <path d="M80 540 Q280 380 480 560" stroke="#80B7FF" stroke-opacity="0.2" stroke-width="1"/>
+  <path d="M40 200 L520 420" stroke="#243044" stroke-width="1"/>
+  <rect x="48" y="598" width="200" height="1" fill="#80B7FF" fill-opacity="0.35"/>
+</svg>

@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from "astro:content";
+import ArticleDocumentLayout from "../../layouts/ArticleDocumentLayout.astro";
+import { articleSchema as articleJsonLd, breadcrumbSchema } from "../../utils/schema";
+import { writingNav } from "../../data/navigation";
+import { buildWritingArchive } from "../../utils/writing";
+import { readingTimeForSlug } from "../../utils/readTime";
+
+export async function getStaticPaths() {
+  const articles = await getCollection("articles");
+  const perspectives = await getCollection("perspectives");
+  const archive = buildWritingArchive(articles, perspectives);
+  return articles
+    .filter((entry) => !entry.data.draft)
+    .map((entry) => ({
+      params: { slug: entry.id },
+      props: { entry, archive },
+    }));
+}
+
+const { entry, archive } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, date, topics } = entry.data;
+const readingTime = readingTimeForSlug(entry.id);
+const path = `/writing/${entry.id}/`;
+const dateLabel = date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+const topicSection = topics?.[0];
+---
+
+<ArticleDocumentLayout
+  title={title}
+  description={description}
+  path={path}
+  currentPath={path}
+  archive={archive}
+  meta={`${dateLabel}${readingTime ? ` · ${readingTime}` : ""}`}
+  datePublished={date.toISOString()}
+  articleSection={topicSection}
+  schemaExtra={[
+    articleJsonLd({
+      title,
+      description,
+      path,
+      datePublished: date.toISOString(),
+    }),
+    breadcrumbSchema([
+      { name: writingNav.label, path: writingNav.href },
+      { name: title, path },
+    ]),
+  ]}
+>
+  <Content />
+</ArticleDocumentLayout>

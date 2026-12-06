@@ -1,0 +1,181 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import { socialLinks } from "../../data/navigation";
+import { relatedHubLinks } from "../../data/navigation";
+import { contactPage, contactChannelHints } from "../../data/secondaryPages";
+
+const title = "Contact";
+const { description, channelsLead, goodFitHeading, goodFit } = contactPage;
+---
+
+<PageLayout title={title} description={description} path="/contact/" eyebrow="Contact" wide compact>
+  <div class="hub-page contact-page not-prose">
+    <section class="contact-section" aria-labelledby="contact-channels-heading">
+      <div class="contact-section__head">
+        <div class="contact-section__row">
+          <h2 id="contact-channels-heading" class="secondary-section-title">Reach out</h2>
+          <nav class="secondary-nav" aria-label="Related pages">
+            {relatedHubLinks.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))}
+          </nav>
+        </div>
+        <p class="contact-section__lead">{channelsLead}</p>
+      </div>
+
+      <div class="contact-layout">
+        <ul class="contact-channels" role="list">
+          {
+            socialLinks.map((s) => {
+              const external = s.href.startsWith("http");
+              const display =
+                s.key === "email" ? s.href.replace(/^mailto:/, "") : s.label;
+              return (
+                <li>
+                  <a
+                    href={s.href}
+                    class="contact-channel"
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
+                    <span class="contact-channel__top">
+                      <span class="contact-channel__label">{s.label}</span>
+                      <span class="contact-channel__arrow" aria-hidden="true">
+                        {external ? "↗" : "→"}
+                      </span>
+                    </span>
+                    <span class="contact-channel__hint">{contactChannelHints[s.key]}</span>
+                    {s.key === "email" && (
+                      <span class="contact-channel__meta">{display}</span>
+                    )}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+
+        <aside class="contact-fit" aria-labelledby="contact-fit-heading">
+          <p class="secondary-kicker">Before you write</p>
+          <h3 id="contact-fit-heading" class="contact-fit__title">{goodFitHeading}</h3>
+          <ul class="secondary-list contact-fit__list" role="list">
+            {goodFit.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .contact-layout {
+    display: grid;
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .contact-layout {
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+      gap: 0.85rem;
+    }
+  }
+
+  .contact-channels {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  @media (min-width: 640px) {
+    .contact-channels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+  }
+
+  .contact-channel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    height: 100%;
+    min-height: 0;
+    padding: 0.9rem 1rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--border) 88%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 38%, var(--bg));
+    text-decoration: none;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .contact-channel:hover {
+    border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+    background: color-mix(in srgb, var(--surface) 52%, var(--bg));
+    transform: translateY(-1px);
+  }
+
+  .contact-channel__top {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .contact-channel__label {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .contact-channel__arrow {
+    font-size: 0.9rem;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .contact-channel__hint {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .contact-channel__meta {
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--accent) 75%, var(--muted));
+    word-break: break-all;
+  }
+
+  .contact-fit {
+    padding: clamp(0.95rem, 2vw, 1.2rem);
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--border) 88%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 32%, var(--bg));
+  }
+
+  .contact-fit__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .contact-fit__list {
+    margin-top: 0.65rem;
+  }
+</style>

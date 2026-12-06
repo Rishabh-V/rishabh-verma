@@ -1,0 +1,124 @@
+---
+interface Eyebrow {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow?: Eyebrow;
+  eyebrowSuffix?: string;
+  meta?: string;
+  metaAccent?: boolean;
+  variant?: "default" | "document";
+}
+
+const { title, description, eyebrow, eyebrowSuffix, meta, metaAccent = false, variant = "default" } =
+  Astro.props;
+const document = variant === "document";
+---
+
+<header class:list={["article-header not-prose", document && "article-header--document"]}>
+  {
+    (eyebrow || meta) && (
+      <p class="article-header__meta">
+        {eyebrow && (
+          <a href={eyebrow.href} class="article-header__crumb hover:text-[var(--accent)] transition">
+            {eyebrow.label}
+          </a>
+        )}
+        {eyebrow && eyebrowSuffix && <span class="text-[var(--border)]"> · </span>}
+        {eyebrowSuffix && (
+          <span class:list={[metaAccent && "text-[var(--accent)]"]}>{eyebrowSuffix}</span>
+        )}
+        {!eyebrow && meta && (
+          <span class:list={[metaAccent && "text-[var(--accent)]"]}>{meta}</span>
+        )}
+      </p>
+    )
+  }
+  <h1 class="article-header__title">{title}</h1>
+  <p class="article-header__description">{description}</p>
+  {meta && eyebrow && (
+    <p class="article-header__detail">{meta}</p>
+  )}
+  <slot />
+</header>
+
+<style>
+  .article-header {
+    padding-bottom: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: clamp(1.5rem, 3vw, 2rem);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 92%, var(--accent));
+  }
+
+  .article-header__meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .article-header__crumb {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .article-header__title {
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  .article-header__description {
+    margin: clamp(0.85rem, 2vw, 1.25rem) 0 0;
+    max-width: 42rem;
+    font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .article-header__detail {
+    margin: 0.85rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .article-header--document {
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .article-header--document .article-header__title {
+    margin-top: 0.65rem;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    max-width: none;
+  }
+
+  .article-header--document .article-header__description {
+    margin-top: 0.55rem;
+    max-width: none;
+    font-size: clamp(1rem, 1.35vw, 1.1rem);
+    line-height: 1.5;
+  }
+
+  .article-header--document .article-header__detail {
+    margin-top: 0.5rem;
+    font-size: 0.625rem;
+  }
+</style>

@@ -1,0 +1,100 @@
+---
+import CareerTimeline from "./CareerTimeline";
+import { careerRoles } from "../data/career";
+import { booksNav, careerNav, relatedHubLinks } from "../data/navigation";
+import { careerPage } from "../data/secondaryPages";
+
+interface Props {
+  /** Full hub page vs embedded block on About */
+  variant?: "page" | "embed";
+}
+
+const { variant = "page" } = Astro.props;
+const isEmbed = variant === "embed";
+const headingId = isEmbed ? "about-career-heading" : "career-timeline-heading";
+const heading = isEmbed ? careerNav.label : "Timeline";
+---
+
+<section class:list={["career-hub", isEmbed && "career-hub--embed hub-embed"]} aria-labelledby={headingId}>
+  <div class="career-hub__head hub-embed__head">
+    <div class="career-hub__row">
+      <h2 id={headingId} class="secondary-section-title">{heading}</h2>
+      {
+        !isEmbed && (
+          <nav class="secondary-nav" aria-label="Related pages">
+            {relatedHubLinks.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))}
+            <a href={booksNav.href}>{booksNav.label}</a>
+          </nav>
+        )
+      }
+    </div>
+    <p class="career-hub__lead">{careerPage.timelineLead}</p>
+  </div>
+  <CareerTimeline client:visible roles={careerRoles} dense={isEmbed} />
+  {
+    isEmbed && (
+      <a href={careerNav.href} class="career-hub__more career-hub__more--embed">
+        Full timeline →
+      </a>
+    )
+  }
+</section>
+
+<style>
+  .career-hub:not(.career-hub--embed) .career-hub__head {
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 92%, var(--accent));
+  }
+
+  .career-hub__head {
+    margin-bottom: 1.35rem;
+    padding-bottom: 1.15rem;
+  }
+
+  .career-hub__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  .career-hub__lead {
+    margin: 0.6rem 0 0;
+    max-width: none;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .career-hub__more {
+    display: inline-flex;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .career-hub__more:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .career-hub--embed .career-hub__head {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .career-hub--embed .career-hub__lead {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .career-hub__more--embed {
+    margin-top: 0.85rem;
+  }
+</style>

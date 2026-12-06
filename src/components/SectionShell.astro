@@ -1,0 +1,99 @@
+---
+import SectionHeaderMotion from "./motion/SectionHeaderMotion";
+import BrandMotto from "./BrandMotto.astro";
+
+interface Props {
+  id?: string;
+  index?: string;
+  kicker?: string;
+  title: string;
+  lead?: string;
+  class?: string;
+  align?: "left" | "right";
+  tight?: boolean;
+  /** Renders the three-part brand motto instead of a plain title */
+  brandMottoTitle?: boolean;
+  brandMottoVariant?: "section" | "hero-grid";
+  /** Full shell width for motto grid (e.g. homepage closing section) */
+  brandMottoFullWidth?: boolean;
+  /** Keep section lead on one line from ~900px up */
+  leadOneLine?: boolean;
+}
+
+const {
+  id,
+  index,
+  kicker,
+  title,
+  lead,
+  class: className,
+  align = "left",
+  tight = false,
+  brandMottoTitle = false,
+  brandMottoVariant = "section",
+  brandMottoFullWidth = false,
+  leadOneLine = false,
+} = Astro.props;
+
+const sectionPad = brandMottoFullWidth
+  ? "py-24 lg:py-32"
+  : tight
+    ? "py-16 lg:py-20"
+    : "py-20 lg:py-28";
+---
+
+<section
+  id={id}
+  class:list={["relative", sectionPad, brandMottoFullWidth && "section--motto-full", className]}
+>
+  <div class="shell relative">
+    {index && !brandMottoFullWidth && <span class="section-ghost" aria-hidden="true">{index}</span>}
+    {index && brandMottoFullWidth && (
+      <span class="section-ghost section-ghost--full" aria-hidden="true">{index}</span>
+    )}
+    {
+      brandMottoTitle ? (
+        <header
+          class:list={[
+            "relative",
+            brandMottoFullWidth ? "section-motto-header" : "mb-12 max-w-3xl",
+            align === "right" && "ml-auto text-right",
+          ]}
+        >
+          {kicker && (
+            <p
+              class:list={[
+                "font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--accent)] mb-4",
+                brandMottoFullWidth && "section-motto-header__kicker",
+              ]}
+            >
+              {kicker}
+            </p>
+          )}
+          <BrandMotto
+            variant={brandMottoVariant}
+            class:list={["w-full", align === "right" && !brandMottoFullWidth && "ml-auto"]}
+          />
+          {lead && (
+            <p
+              class:list={[
+                "text-lg md:text-xl text-[var(--muted)] leading-relaxed",
+                brandMottoFullWidth
+                  ? "section-motto-header__lead"
+                  : "mt-6 md:mt-7 max-w-2xl",
+                align === "right" && "ml-auto",
+              ]}
+            >
+              {lead}
+            </p>
+          )}
+        </header>
+      ) : (
+        <SectionHeaderMotion client:visible kicker={kicker} title={title} lead={lead} align={align} leadOneLine={leadOneLine} />
+      )
+    }
+    <div class="relative">
+      <slot />
+    </div>
+  </div>
+</section>

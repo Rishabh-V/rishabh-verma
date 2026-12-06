@@ -1,0 +1,185 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { topicLabelForArticle } from "../utils/writing";
+import { readingTimeForSlug } from "../utils/readTime";
+
+interface Props {
+  article: CollectionEntry<"articles">;
+  layout?: "stack" | "banner";
+}
+
+const { article, layout = "stack" } = Astro.props;
+const { title, description } = article.data;
+const readingTime = readingTimeForSlug(article.id);
+const category = topicLabelForArticle(article);
+const href = `/writing/${article.id}/`;
+---
+
+<article class:list={["featured-article", layout === "banner" && "featured-article--banner"]}>
+  <a href={href} class="featured-article__link group">
+    <header class="featured-article__head">
+      <span class="featured-article__eyebrow">Latest article</span>
+      {readingTime && <span class="featured-article__time">{readingTime}</span>}
+    </header>
+    <div class="featured-article__main">
+      <span class="featured-article__topic">{category}</span>
+      <h2 class="featured-article__title">{title}</h2>
+      <p class="featured-article__desc">{description}</p>
+    </div>
+    <span class="featured-article__cta">
+      Read
+      <span aria-hidden="true">→</span>
+    </span>
+  </a>
+</article>
+
+<style>
+  .featured-article {
+    margin: 0;
+    width: 100%;
+  }
+
+  .featured-article__link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 1.1rem 1.15rem 1.15rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--border) 90%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+    text-decoration: none;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  }
+
+  .featured-article--banner .featured-article__link {
+    padding: clamp(1rem, 2vw, 1.25rem) clamp(1.1rem, 2.2vw, 1.5rem);
+  }
+
+  @media (min-width: 768px) {
+    .featured-article--banner .featured-article__link {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(1.25rem, 3vw, 2.5rem);
+      row-gap: 0.65rem;
+      align-items: end;
+    }
+
+    .featured-article--banner .featured-article__head {
+      grid-column: 1 / -1;
+    }
+
+    .featured-article--banner .featured-article__main {
+      grid-column: 1;
+      min-width: 0;
+    }
+
+    .featured-article--banner .featured-article__cta {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: end;
+      margin-top: 0;
+      white-space: nowrap;
+    }
+  }
+
+  .featured-article__link:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    background: color-mix(in srgb, var(--surface) 72%, var(--bg));
+    transform: translateY(-1px);
+  }
+
+  .featured-article__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .featured-article__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .featured-article__time {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .featured-article__main {
+    min-width: 0;
+  }
+
+  .featured-article__topic {
+    margin-top: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .featured-article--banner .featured-article__topic {
+    margin-top: 0.35rem;
+  }
+
+  .featured-article__title {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 1.25vw, 1.175rem);
+    font-weight: 600;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .featured-article--banner .featured-article__title {
+    font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+    margin-top: 0.4rem;
+  }
+
+  .featured-article__desc {
+    margin: 0.6rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .featured-article--banner .featured-article__desc {
+    -webkit-line-clamp: 2;
+    max-width: 56rem;
+  }
+
+  @media (min-width: 768px) {
+    .featured-article--banner .featured-article__desc {
+      -webkit-line-clamp: 1;
+    }
+  }
+
+  .featured-article__cta {
+    margin-top: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .group:hover .featured-article__cta span {
+    transform: translateX(2px);
+    transition: transform 0.2s ease;
+  }
+</style>

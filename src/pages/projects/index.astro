@@ -1,0 +1,68 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import GitHubRepoList from "../../components/GitHubRepoList.astro";
+import { githubProfileUrl, githubUsername } from "../../data/github";
+import { projectsNav } from "../../data/navigation";
+import { getGitHubRepos } from "../../utils/github";
+
+const githubRepos = await getGitHubRepos();
+---
+
+<PageLayout
+  title={projectsNav.label}
+  description={projectsNav.pageDescription}
+  path={projectsNav.href}
+  eyebrow={projectsNav.label}
+  wide
+  compact
+>
+  <div class="hub-page projects-page not-prose">
+    <section class="projects-hub" aria-labelledby="projects-repos-heading">
+      <div class="projects-hub__head hub-embed__head">
+        <div class="projects-hub__row">
+          <h2 id="projects-repos-heading" class="secondary-section-title">Repositories</h2>
+          <a
+            class="projects-hub__github"
+            href={githubProfileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            @{githubUsername} on GitHub →
+          </a>
+        </div>
+      </div>
+      <GitHubRepoList repos={githubRepos} variant="grid" gridLayout="page" kicker="" showProfileLink={false} />
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .projects-page {
+    margin-top: -0.35rem;
+  }
+
+  .projects-hub__head {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .projects-hub__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .projects-hub__github {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .projects-hub__github:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

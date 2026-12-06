@@ -1,0 +1,102 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  eyebrow?: string;
+  schemaExtra?: object | object[];
+  /** Full shell width for grids (e.g. projects); default is reading column + prose width */
+  wide?: boolean;
+  /** Keep page description on one line from ~900px up (About-style subtitle) */
+  descriptionOneLine?: boolean;
+  /** Tighter shell + header spacing (About) */
+  compact?: boolean;
+  /** Let the header description use the full shell width */
+  descriptionFullWidth?: boolean;
+  /** Optional two-line header (meta still uses `description`) */
+  descriptionLede?: string;
+  descriptionFocus?: string;
+  /** Hide the visible subtitle; `description` still used for meta tags */
+  hideDescription?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  eyebrow,
+  schemaExtra,
+  wide = false,
+  descriptionOneLine = false,
+  compact = false,
+  descriptionFullWidth = false,
+  descriptionLede,
+  descriptionFocus,
+  hideDescription = false,
+} = Astro.props;
+
+const splitHeader = descriptionLede && descriptionFocus;
+---
+
+<BaseLayout title={title} description={description} path={path} schemaExtra={schemaExtra}>
+  <div
+    class:list={[
+      wide ? "shell" : "mx-auto w-full max-w-6xl px-5 lg:px-10",
+      compact ? "page-shell--compact" : "py-16 lg:py-24",
+    ]}
+  >
+    {eyebrow && (
+      <p
+        class:list={[
+          "font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted)]",
+          compact ? "mb-2" : "mb-4",
+        ]}
+      >
+        {eyebrow}
+      </p>
+    )}
+    <header
+      class:list={[
+        compact ? "page-header mb-6 lg:mb-8" : "page-header mb-10 lg:mb-12",
+        wide ? "page-header--wide" : "max-w-3xl",
+        descriptionFullWidth && "page-header--full",
+        splitHeader && "page-header--lede",
+      ]}
+    >
+      <h1
+        class:list={[
+          "page-header__title font-display font-semibold tracking-tight leading-[0.95]",
+          compact ? "text-4xl md:text-5xl lg:text-6xl" : "text-4xl md:text-6xl lg:text-7xl",
+        ]}
+      >
+        {title}
+      </h1>
+      {
+        splitHeader ? (
+          <div class:list={["page-header__lede", compact ? "mt-3 md:mt-4" : "mt-5 md:mt-6"]}>
+            <p class="page-header__description">{descriptionLede}</p>
+            <p class="page-header__description-focus">{descriptionFocus}</p>
+          </div>
+        ) : (
+          !hideDescription && (
+            <p
+              class:list={[
+                compact
+                  ? "page-header__description mt-3 md:mt-4 text-base md:text-lg text-[var(--muted)] leading-relaxed"
+                  : "page-header__description mt-5 md:mt-6 text-lg md:text-xl text-[var(--muted)] leading-relaxed",
+                descriptionOneLine && "page-header__description--oneline",
+              ]}
+            >
+              {description}
+            </p>
+          )
+        )
+      }
+    </header>
+    <div class:list={[wide ? "page-content-wide" : "prose-site"]}>
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

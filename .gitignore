@@ -1,5 +1,6 @@
 # build output
 dist/
+.cache/
 # generated types
 .astro/
 
@@ -19,6 +20,9 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# Lighthouse / local audit artifacts
+*.report.html
 
 # jetbrains setting folder
 .idea/

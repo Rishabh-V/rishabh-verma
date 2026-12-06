@@ -1,0 +1,177 @@
+---
+import type { Topic } from "../data/topics";
+import { projectsNav } from "../data/navigation";
+
+interface Props {
+  topics: Topic[];
+  lead?: string;
+  /** Full-width dense hub strip (Field notes) */
+  variant?: "default" | "dense";
+}
+
+const { topics, lead, variant = "default" } = Astro.props;
+const dense = variant === "dense";
+
+const quickLinks = [
+  { href: projectsNav.href, label: projectsNav.label },
+  { href: "/about/", label: "About" },
+  { href: "/career/", label: "Career" },
+] as const;
+---
+
+<nav
+  class:list={["writing-topics not-prose", dense && "writing-topics--dense"]}
+  aria-labelledby="writing-topics-heading"
+>
+  <div class="writing-section__head">
+    <div class="writing-section__row">
+      <h2 id="writing-topics-heading" class="secondary-section-title">Browse by topic</h2>
+      <nav class="secondary-nav" aria-label="Related pages">
+        {quickLinks.map((link) => (
+          <a href={link.href}>{link.label}</a>
+        ))}
+      </nav>
+    </div>
+    {lead && <p class="writing-section__lead">{lead}</p>}
+  </div>
+
+  <ul class="writing-topics__grid" role="list">
+    {
+      topics.map((topic) => (
+        <li>
+          <a href={topic.hubPath} class="writing-topics__card card-editorial group">
+            <span class="writing-topics__label">{topic.label}</span>
+            <p class="writing-topics__desc">{topic.description}</p>
+            {
+              !dense && (
+                <span class="writing-topics__cta">
+                  Open hub
+                  <span aria-hidden="true">→</span>
+                </span>
+              )
+            }
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .writing-topics__grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 640px) {
+    .writing-topics__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .writing-topics__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+  }
+
+  .writing-topics--dense .writing-topics__grid {
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .writing-topics--dense .writing-topics__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .writing-topics--dense .writing-topics__grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .writing-topics__card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: 1rem 1.05rem 0.95rem;
+    text-decoration: none;
+    color: inherit;
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .writing-topics--dense .writing-topics__card {
+    padding: 0.75rem 0.8rem;
+  }
+
+  .writing-topics__card:hover {
+    transform: translateY(-2px);
+  }
+
+  .writing-topics--dense .writing-topics__card:hover {
+    transform: translateY(-1px);
+  }
+
+  .writing-topics__label {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    transition: color 0.2s ease;
+    text-wrap: pretty;
+  }
+
+  .writing-topics--dense .writing-topics__label {
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  .group:hover .writing-topics__label {
+    color: var(--accent);
+  }
+
+  .writing-topics__desc {
+    margin: 0.45rem 0 0;
+    flex: 1;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .writing-topics--dense .writing-topics__desc {
+    margin-top: 0.3rem;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .writing-topics__cta {
+    margin-top: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .group:hover .writing-topics__cta span {
+    transform: translateX(2px);
+    transition: transform 0.2s ease;
+  }
+</style>

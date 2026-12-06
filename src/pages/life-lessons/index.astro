@@ -1,0 +1,243 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import ContentCard from "../../components/ContentCard.astro";
+import { devotion } from "../../data/devotion";
+import { getCollection } from "astro:content";
+
+const items = (await getCollection("realizations")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const {
+  pageTitle,
+  pageDescription,
+  dedication,
+  bhaktiSarthi,
+  noteToReader,
+  realizationsHeading,
+  realizationsLead,
+  path,
+  sourceKindLabels,
+} = devotion;
+
+const tagLabel = (kind: keyof typeof sourceKindLabels) => sourceKindLabels[kind] ?? kind;
+const count = items.length;
+---
+
+<PageLayout
+  title={pageTitle}
+  description={pageDescription}
+  path={path}
+  eyebrow="Life lessons"
+  wide
+  compact
+  hideDescription
+>
+  <div class="hub-page life-page not-prose">
+    <section class="life-panel life-panel--hero" aria-labelledby="dedication-heading">
+      <p class="life-kicker">{dedication.kicker}</p>
+      <h2 id="dedication-heading" class="secondary-section-title life-panel__title">{dedication.title}</h2>
+      <div class="life-panel__body">
+        {dedication.body.map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+    </section>
+
+    <section class="life-archive writing-archive-band" aria-labelledby="realizations-heading">
+      <div class="writing-archive-band__head">
+        <div class="writing-archive-band__titles">
+          <h2 id="realizations-heading" class="writing-archive-band__title">{realizationsHeading}</h2>
+          {
+            count > 0 && (
+              <p class="writing-archive-band__meta">
+                {count} {count === 1 ? "entry" : "entries"}
+              </p>
+            )
+          }
+        </div>
+      </div>
+      <p class="life-archive__lead">{realizationsLead}</p>
+
+      {
+        count > 0 ? (
+          <ul class="writing-archive-band__list" role="list">
+            {items.map((entry) => (
+              <li>
+                <ContentCard
+                  href={`/life-lessons/${entry.id}/`}
+                  title={entry.data.title}
+                  description={entry.data.description}
+                  meta={entry.data.sourceRef}
+                  tags={[tagLabel(entry.data.sourceKind), ...entry.data.tags]}
+                  density="compact"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="life-archive__empty">Reflections will appear here as they are published.</p>
+        )
+      }
+
+      <aside class="life-note">
+        <p class="life-kicker">Note to reader</p>
+        <p class="life-note__body">{noteToReader}</p>
+      </aside>
+    </section>
+
+    <section class="life-panel" aria-labelledby="bhakti-sarthi-heading">
+      <p class="life-kicker">{bhaktiSarthi.kicker}</p>
+      <h2 id="bhakti-sarthi-heading" class="secondary-section-title life-panel__title">{bhaktiSarthi.title}</h2>
+      <p class="life-panel__lead">{bhaktiSarthi.tagline}</p>
+      <div class="life-panel__body">
+        {bhaktiSarthi.body.map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+      <p class="life-panel__status">{bhaktiSarthi.footnote}</p>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .life-page {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: -0.35rem;
+    width: 100%;
+  }
+
+  .life-page > :global(* + *) {
+    margin-top: clamp(1.5rem, 3.2vw, 2.35rem);
+    padding-top: clamp(1.35rem, 2.8vw, 2rem);
+    border-top: 1px solid color-mix(in srgb, var(--border) 90%, var(--accent));
+  }
+
+  .life-page > .life-panel--hero {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: clamp(0.25rem, 0.8vw, 0.5rem);
+  }
+
+  .life-panel--hero + .life-archive {
+    margin-top: clamp(1.15rem, 2.4vw, 1.75rem);
+    padding-top: clamp(1.15rem, 2.4vw, 1.75rem);
+  }
+
+  .life-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    padding: clamp(1.25rem, 2.4vw, 1.85rem) clamp(1.2rem, 2.5vw, 2rem);
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--border) 88%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 42%, var(--bg));
+  }
+
+  .life-kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .life-panel__title {
+    margin: 0.45rem 0 0;
+  }
+
+  .life-panel__lead {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  .life-panel__body {
+    margin-top: clamp(0.75rem, 1.4vw, 1rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: none;
+  }
+
+  .life-panel__body p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.62;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .life-panel__status {
+    width: 100%;
+    max-width: none;
+    margin: 0.85rem 0 0;
+    padding: 0.65rem 0.75rem;
+    box-sizing: border-box;
+    border-radius: 0.55rem;
+    border: 1px dashed color-mix(in srgb, var(--border) 85%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .life-archive__lead {
+    margin: -0.35rem 0 0.85rem;
+    width: 100%;
+    max-width: none;
+    font-size: 0.875rem;
+    line-height: 1.58;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .life-archive :global(.writing-archive-band__list) {
+    gap: clamp(0.65rem, 1.2vw, 0.85rem);
+  }
+
+  @media (min-width: 768px) {
+    .life-archive :global(.writing-archive-band__list) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(1rem, 2.2vw, 1.35rem);
+      row-gap: clamp(0.7rem, 1.2vw, 0.9rem);
+    }
+  }
+
+  .life-archive__empty {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted);
+    border-radius: 0.85rem;
+    border: 1px dashed var(--border);
+  }
+
+  .life-note {
+    width: 100%;
+    max-width: none;
+    margin-top: clamp(1.1rem, 2vw, 1.5rem);
+    padding: clamp(1rem, 1.8vw, 1.25rem) clamp(1.05rem, 2vw, 1.35rem);
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--border) 88%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 32%, var(--bg));
+    box-sizing: border-box;
+  }
+
+  .life-note__body {
+    margin: 0.45rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.58;
+    color: var(--muted);
+  }
+</style>

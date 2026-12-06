@@ -1,0 +1,21 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import BooksHubSection from "../../components/BooksHubSection.astro";
+import { booksNav } from "../../data/navigation";
+import { booksPage } from "../../data/secondaryPages";
+
+const title = booksNav.label;
+const { description } = booksPage;
+---
+
+<PageLayout title={title} description={description} path={booksNav.href} eyebrow={booksNav.label} wide compact>
+  <div class="hub-page secondary-page not-prose">
+    <BooksHubSection />
+  </div>
+</PageLayout>
+
+<style>
+  .secondary-page {
+    margin-top: -0.25rem;
+  }
+</style>

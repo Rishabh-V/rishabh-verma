@@ -1,0 +1,99 @@
+---
+import { socialLinks, footerLinks, resumeHref } from "../data/navigation";
+import { profile } from "../data/profile";
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-[var(--border)] mt-8">
+  <div class="shell py-5 md:py-6">
+    <div class="footer-line text-sm" aria-label="Site footer">
+      <a
+        href="/"
+        class="footer-line__name font-display font-semibold tracking-tight text-[var(--ink)] hover:text-[var(--accent)] transition shrink-0 no-underline"
+      >
+        {profile.name}
+      </a>
+      <nav class="footer-line__nav shrink-0" aria-label="Footer">
+        {
+          footerLinks.map((link, i) => (
+            <span class="footer-line__nav-item">
+              {i > 0 && <span class="footer-line__sep text-[var(--border)]" aria-hidden="true">·</span>}
+              <a
+                href={link.href}
+                class="footer-line__link text-[var(--muted)] hover:text-[var(--accent)] transition whitespace-nowrap"
+              >
+                {link.label}
+              </a>
+            </span>
+          ))
+        }
+      </nav>
+    </div>
+  </div>
+  <div
+    class="shell border-t border-[var(--border)] py-4 flex flex-nowrap items-center justify-between gap-4 overflow-x-auto text-xs text-[var(--muted)]"
+  >
+    <p class="shrink-0 whitespace-nowrap">© {year} {profile.name}</p>
+    <ul class="flex flex-nowrap items-center gap-4 shrink-0">
+      {socialLinks.map((s) => (
+        <li class="shrink-0">
+          <a
+            href={s.href}
+            class="whitespace-nowrap hover:text-[var(--accent)] transition"
+            {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {s.label}
+          </a>
+        </li>
+      ))}
+      {
+        resumeHref && (
+          <li class="shrink-0">
+            <a
+              href={resumeHref}
+              class="whitespace-nowrap hover:text-[var(--accent)] transition"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Resume
+            </a>
+          </li>
+        )
+      }
+      <li class="shrink-0">
+        <a href="#" class="whitespace-nowrap hover:text-[var(--accent)] transition">Top ↑</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer-line {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .footer-line__nav {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    margin-left: auto;
+  }
+
+  .footer-line__nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .footer-line__sep {
+    user-select: none;
+  }
+</style>

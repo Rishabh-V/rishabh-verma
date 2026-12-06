@@ -1,0 +1,142 @@
+---
+import { publishedBooks } from "../data/profile";
+import { learningPage } from "../data/secondaryPages";
+
+interface Props {
+  variant?: "default" | "compact";
+}
+
+const { variant = "default" } = Astro.props;
+const compact = variant === "compact";
+const { nowStudying, shelfNote } = learningPage;
+---
+
+<section
+  id="learning"
+  class:list={["writing-learning", compact && "writing-learning--compact"]}
+  aria-labelledby="writing-learning-heading"
+>
+  <div class="writing-section__head">
+    <div class="writing-section__row">
+      <h2 id="writing-learning-heading" class="secondary-section-title">Learning</h2>
+    </div>
+    <p class="writing-section__lead">{learningPage.writingLead}</p>
+  </div>
+
+  <div class="secondary-panels">
+    <section class="secondary-panel" aria-labelledby="writing-learning-now-heading">
+      <p class="secondary-kicker">Active</p>
+      <h3 id="writing-learning-now-heading" class="secondary-section-title">Now studying</h3>
+      <ul class:list={["secondary-list", compact && "secondary-list--columns"]} role="list">
+        {nowStudying.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="secondary-panel" aria-labelledby="writing-learning-shelf-heading">
+      <p class="secondary-kicker">Reference</p>
+      <h3 id="writing-learning-shelf-heading" class="secondary-section-title">On the shelf</h3>
+      <p class="secondary-panel__body">{shelfNote}</p>
+      {
+        compact ? (
+          <ul class="writing-learning__shelf-compact" role="list">
+            {publishedBooks.map((b) => (
+              <li>
+                <span class="writing-learning__shelf-title">{b.title}</span>
+                <span class="writing-learning__shelf-meta">
+                  {b.publisher}
+                  {b.year ? ` · ${b.year}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul class="writing-learning__shelf mt-4 p-0 list-none" role="list">
+            {publishedBooks.map((b) => (
+              <li class="secondary-shelf-item">
+                <strong>{b.title}</strong>
+                <span>{b.note}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+  </div>
+</section>
+
+<style>
+  .writing-learning--compact .secondary-panel__body {
+    margin-top: 0.45rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .secondary-list--columns {
+    column-count: 1;
+    column-gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .secondary-list--columns {
+      column-count: 2;
+    }
+  }
+
+  .writing-learning__shelf .secondary-shelf-item strong {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .writing-learning__shelf .secondary-shelf-item span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .writing-learning__shelf-compact {
+    margin: 0.65rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.45rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 900px) {
+    .writing-learning__shelf-compact {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .writing-learning__shelf-compact li {
+    padding: 0.55rem 0.6rem;
+    border-radius: 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--border) 88%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 28%, var(--bg));
+  }
+
+  .writing-learning__shelf-title {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .writing-learning__shelf-meta {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+</style>

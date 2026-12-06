@@ -1,0 +1,326 @@
+---
+import type { CollectionEntry } from "astro:content";
+import HeroBackground from "../HeroBackground.astro";
+import PortraitFrame from "../PortraitFrame.astro";
+import FeaturedArticleSpotlight from "../FeaturedArticleSpotlight.astro";
+import { profile } from "../../data/profile";
+import HeroSignalField from "../motion/HeroSignalField";
+import HeroHeadlineMotion from "../motion/HeroHeadlineMotion";
+import HeroChoreography from "../motion/HeroChoreography";
+import PortraitFloat from "../motion/PortraitFloat";
+import HeroTiltCard from "../motion/HeroTiltCard";
+
+interface Props {
+  featuredArticle?: CollectionEntry<"articles">;
+}
+
+const { featuredArticle } = Astro.props;
+const { heroHeadline, roleLine } = profile;
+---
+
+<section class="hero-stage relative border-b border-[var(--border)]">
+  <HeroBackground />
+  <HeroSignalField client:idle />
+  <div class="shell hero-stage__inner">
+    <div class="hero-layout">
+      <div class="hero-layout__copy">
+        <header class="hero-layout__head">
+          <HeroHeadlineMotion
+            client:load
+            before={heroHeadline.before}
+            accent={heroHeadline.accent}
+            after={heroHeadline.after}
+            roleLine={roleLine}
+          />
+        </header>
+
+          <HeroChoreography client:idle>
+          <div class="hero-lede">
+            <p class="hero-lede__lead" data-hero-part>{profile.heroLead}</p>
+            <p class="hero-lede__body" data-hero-part>
+              {profile.heroBody}
+              <strong class="hero-lede__question">{profile.heroQuestion}</strong>
+            </p>
+            <p data-hero-part>{profile.heroBelief}</p>
+          </div>
+        </HeroChoreography>
+      </div>
+
+      <aside class="hero-layout__media" aria-label="Portrait">
+        <PortraitFloat client:idle>
+          <PortraitFrame
+            src={profile.portrait.hero}
+            alt={profile.portrait.heroAlt}
+            priority
+            variant="hero"
+          />
+        </PortraitFloat>
+      </aside>
+
+      {
+        featuredArticle && (
+          <div class="hero-layout__featured">
+            <HeroTiltCard client:idle className="w-full">
+              <FeaturedArticleSpotlight article={featuredArticle} layout="banner" />
+            </HeroTiltCard>
+          </div>
+        )
+      }
+
+      <div class="hero-layout__jump">
+        <a href="#books" class="hero-scroll" aria-label="Scroll to authored books">
+          <span class="hero-scroll__label">Books</span>
+          <span class="hero-scroll__arrow" aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-stage {
+    --hero-px: 38%;
+    --hero-py: 36%;
+    min-height: auto;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .hero-stage__inner {
+    position: relative;
+    z-index: 2;
+    padding-top: clamp(0.85rem, 2.5vw, 1.65rem);
+    padding-bottom: clamp(1.5rem, 3.5vw, 2.25rem);
+  }
+
+  @media (max-width: 1023px) {
+    .hero-stage__inner {
+      padding-top: clamp(0.65rem, 2vw, 1rem);
+    }
+  }
+
+  .hero-layout {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 2.2vw, 1.35rem);
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    align-items: stretch;
+  }
+
+  .hero-layout__copy {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.85rem, 1.8vw, 1.1rem);
+    min-width: 0;
+  }
+
+  .hero-layout__head {
+    min-width: 0;
+  }
+
+  .hero-layout__media {
+    width: min(100%, 20rem);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .hero-layout__featured {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hero-layout__jump {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    padding-top: 0.35rem;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(248px, 340px);
+      column-gap: clamp(1.75rem, 3.2vw, 2.75rem);
+      row-gap: clamp(0.85rem, 1.6vw, 1.1rem);
+      align-items: start;
+    }
+
+    .hero-layout__media {
+      width: 100%;
+      margin: 0;
+      position: sticky;
+      top: 5.5rem;
+    }
+
+    .hero-layout__featured,
+    .hero-layout__jump {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .hero-layout :global(.hero-title) {
+    margin: 0;
+    font-size: clamp(2rem, 5.2vw, 3.35rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-layout :global(.hero-title) {
+      font-size: clamp(2.35rem, 3.25vw, 3.65rem);
+      line-height: 1.1;
+    }
+  }
+
+  .hero-layout :global(.hero-title__line) {
+    margin: 0;
+  }
+
+  .hero-layout :global(.hero-title__line + .hero-title__line) {
+    margin-top: 0.08em;
+  }
+
+  .hero-layout :global(.hero-word--accent) {
+    text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+
+  .hero-layout :global(.hero-role) {
+    margin: 0.55rem 0 0;
+    font-size: clamp(0.8125rem, 1vw, 0.9375rem);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .hero-layout :global(.hero-portrait-frame) {
+    position: relative;
+  }
+
+  .hero-layout :global(.hero-portrait-frame)::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--hero-px) var(--hero-py),
+      color-mix(in srgb, var(--accent) 22%, transparent) 0%,
+      transparent 52%
+    );
+    mix-blend-mode: screen;
+    opacity: 0.85;
+    transition: opacity 0.35s ease;
+  }
+
+  .hero-lede {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-width: 40rem;
+  }
+
+  .hero-lede p,
+  .hero-lede__body {
+    margin: 0;
+    font-size: clamp(0.9rem, 1.05vw, 0.975rem);
+    line-height: 1.58;
+    color: var(--muted);
+  }
+
+  .hero-lede__lead {
+    margin: 0;
+    font-size: clamp(0.975rem, 1.08vw, 1.03rem);
+    line-height: 1.52;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .hero-lede__question {
+    display: block;
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(0.95rem, 1.05vw, 1.02rem);
+    line-height: 1.42;
+    color: var(--accent);
+  }
+
+  .hero-scroll {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.1rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s ease, gap 0.2s ease;
+  }
+
+  .hero-scroll__label {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  .hero-scroll__arrow {
+    font-size: 0.75rem;
+    line-height: 1;
+    opacity: 0.75;
+  }
+
+  @media (max-width: 1023px) {
+    .hero-layout :global(.hero-portrait-frame)::before {
+      opacity: 0.45;
+    }
+  }
+
+  .hero-scroll:hover {
+    color: var(--accent);
+    gap: 0.5rem;
+  }
+
+  .hero-scroll:hover .hero-scroll__arrow {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-scroll__arrow {
+      animation: hero-scroll-nudge 1.8s ease-in-out infinite;
+    }
+
+    .hero-layout :global(.hero-word--accent) {
+      animation: hero-accent-pulse 4.5s ease-in-out infinite;
+    }
+  }
+
+  @keyframes hero-scroll-nudge {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(2px);
+    }
+  }
+
+  @keyframes hero-accent-pulse {
+    0%,
+    100% {
+      text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    50% {
+      text-shadow:
+        0 0 36px color-mix(in srgb, var(--accent) 55%, transparent),
+        0 0 64px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+  }
+</style>

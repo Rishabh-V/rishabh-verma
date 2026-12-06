@@ -1,0 +1,112 @@
+---
+import ContentCard from "../ContentCard.astro";
+import MotionReveal from "../MotionReveal";
+import type { Topic, TopicSlug } from "../../data/topics";
+import type { CollectionEntry } from "astro:content";
+import { projectsNav, writingNav } from "../../data/navigation";
+import { readingTimeForSlug } from "../../utils/readTime";
+
+interface Props {
+  topic: Topic;
+  articles: CollectionEntry<"articles">[];
+  perspectives?: CollectionEntry<"perspectives">[];
+}
+
+const { topic, articles, perspectives = [] } = Astro.props;
+
+function matchesTopic(entry: { data: { primaryTopic?: TopicSlug; topics?: TopicSlug[] } }, slug: TopicSlug) {
+  return entry.data.primaryTopic === slug || entry.data.topics?.includes(slug);
+}
+
+type HubItem = {
+  href: string;
+  title: string;
+  description: string;
+  meta?: string;
+  tags: string[];
+  date: Date;
+};
+
+const hubItems: HubItem[] = [
+  ...articles
+    .filter((a) => matchesTopic(a, topic.slug) && !a.data.draft)
+    .map((a) => ({
+      href: `/writing/${a.id}/`,
+      title: a.data.title,
+      description: a.data.description,
+      meta: readingTimeForSlug(a.id),
+      tags: a.data.tags ?? [],
+      date: a.data.date,
+    })),
+  ...perspectives
+    .filter((p) => matchesTopic(p, topic.slug))
+    .map((p) => ({
+      href: `/perspectives/${p.id}/`,
+      title: p.data.title,
+      description: p.data.description,
+      tags: p.data.tags ?? [],
+      date: p.data.date,
+    })),
+].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+
+const articleCount = hubItems.length;
+
+const hubNav = [
+  { href: writingNav.href, label: writingNav.hubNavLabel },
+  { href: projectsNav.href, label: projectsNav.label },
+  { href: "/about/", label: "About" },
+  { href: "/career/", label: "Career" },
+] as const;
+---
+
+<div class="hub-page topic-hub-page not-prose">
+  <section aria-labelledby="hub-posts-heading">
+    <div class="writing-section__head">
+      <div class="writing-section__row">
+        <h2 id="hub-posts-heading" class="secondary-section-title">Posts in this topic</h2>
+        <nav class="secondary-nav" aria-label="Related pages">
+          {hubNav.map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))}
+        </nav>
+      </div>
+      <p class="writing-section__lead">
+        {topic.description}
+        {
+          articleCount > 0 && (
+            <span class="writing-section__count">
+              {articleCount} {articleCount === 1 ? "piece" : "pieces"}
+            </span>
+          )
+        }
+      </p>
+    </div>
+
+    <MotionReveal client:visible>
+      {
+        hubItems.length === 0 ? (
+          <p class="topic-hub-empty">
+            Nothing tagged here yet.{" "}
+            <a href={writingNav.href} class="secondary-text-link">Browse the {writingNav.label} archive</a>
+            {" "}to explore other topics, or pick another hub from the topic nav on{" "}
+            <a href={writingNav.href} class="secondary-text-link">{writingNav.label}</a>.
+          </p>
+        ) : (
+          <ul class="writing-archive__grid writing-archive__grid--tight" role="list">
+            {hubItems.map((item) => (
+              <li>
+                <ContentCard
+                  href={item.href}
+                  title={item.title}
+                  description={item.description}
+                  meta={item.meta}
+                  tags={item.tags}
+                />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </MotionReveal>
+  </section>
+</div>

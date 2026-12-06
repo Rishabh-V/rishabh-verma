@@ -1,0 +1,44 @@
+---
+import { getAnalyticsConfig, isAnalyticsEnabled } from "../config/analytics";
+
+const config = getAnalyticsConfig();
+const enabled = isAnalyticsEnabled(config);
+---
+
+{
+  enabled && config.provider === "plausible" && (
+    <script defer data-domain={config.domain} src={config.scriptSrc}></script>
+  )
+}
+
+{
+  enabled && config.provider === "umami" && (
+    <script defer src={config.scriptSrc} data-website-id={config.websiteId}></script>
+  )
+}
+
+{
+  enabled && config.provider === "ga4" && (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${config.measurementId}`}></script>
+      <script is:inline define:vars={{ measurementId: config.measurementId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+        gtag("config", measurementId, { anonymize_ip: true });
+      </script>
+    </>
+  )
+}
+
+{
+  enabled && config.provider === "cloudflare" && (
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token: config.token })}
+    ></script>
+  )
+}

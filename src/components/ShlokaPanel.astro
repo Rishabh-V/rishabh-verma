@@ -1,0 +1,122 @@
+---
+interface VedabaseLink {
+  label: string;
+  href: string;
+}
+
+interface VerseBlock {
+  sanskrit?: string;
+  transliteration?: string;
+  translation: string;
+}
+
+interface Props {
+  sourceRef?: string;
+  sanskrit?: string;
+  transliteration?: string;
+  translation?: string;
+  verses?: VerseBlock[];
+  vedabaseUrl?: string;
+  vedabaseLinks?: VedabaseLink[];
+  class?: string;
+}
+
+const {
+  sourceRef,
+  sanskrit,
+  transliteration,
+  translation,
+  verses,
+  vedabaseUrl,
+  vedabaseLinks,
+  class: className,
+} = Astro.props;
+const links =
+  vedabaseLinks ?? (vedabaseUrl ? [{ label: "Vedabase", href: vedabaseUrl }] : []);
+const blocks: VerseBlock[] =
+  verses && verses.length > 0
+    ? verses
+    : translation || sanskrit || transliteration
+      ? [{ sanskrit, transliteration, translation: translation ?? "" }]
+      : [];
+const hasBody = blocks.length > 0;
+---
+
+{hasBody && (
+<aside
+  class:list={[
+    "not-prose my-10 rounded-2xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_55%,var(--bg))] p-6 md:p-8",
+    className,
+  ]}
+  aria-label={sourceRef ? `Verse ${sourceRef}` : "Sacred verse"}
+>
+  {sourceRef && (
+    <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">{sourceRef}</p>
+  )}
+  <div class:list={["shloka-panel__verses", blocks.length > 1 && "shloka-panel__verses--multi"]}>
+    {
+      blocks.map((block) => (
+        <div class="shloka-panel__verse">
+          {block.sanskrit && (
+            <p class="shloka-panel__sanskrit font-display text-xl md:text-2xl leading-relaxed text-[var(--ink)] text-pretty" lang="sa">
+              {block.sanskrit}
+            </p>
+          )}
+          {block.transliteration && (
+            <p class="shloka-panel__iast text-sm text-[var(--muted)] italic leading-relaxed">{block.transliteration}</p>
+          )}
+          {block.translation && (
+            <p class="shloka-panel__translation text-[var(--ink)] leading-relaxed border-l-2 border-[var(--accent)]/40 pl-4">
+              {block.translation}
+            </p>
+          )}
+        </div>
+      ))
+    }
+  </div>
+  {
+    links.length > 0 && (
+      <p class="mt-5 mb-0 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em]">
+        {links.map((link) => (
+          <a
+            href={link.href}
+            class="text-[var(--accent)] hover:underline underline-offset-4"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {link.label} ↗
+          </a>
+        ))}
+      </p>
+    )
+  }
+</aside>
+)}
+
+<style>
+  .shloka-panel__verses {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .shloka-panel__verses--multi {
+    gap: 1.25rem;
+  }
+
+  .shloka-panel__verse {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+
+  .shloka-panel__iast {
+    margin: 0;
+  }
+
+  .shloka-panel__translation {
+    margin: 0.15rem 0 0;
+  }
+</style>

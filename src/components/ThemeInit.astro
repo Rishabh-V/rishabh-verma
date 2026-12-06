@@ -1,0 +1,103 @@
+---
+---
+
+<!-- Blocking paint + one global theme controller (default: dark). -->
+<meta name="color-scheme" content="dark light" />
+<style is:inline>
+  html {
+    color-scheme: dark;
+    background-color: #080d17;
+    color: #e9f0fa;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+    background-color: #f7f8fa;
+    color: #172033;
+  }
+  body {
+    background-color: inherit;
+    color: inherit;
+  }
+</style>
+<script is:inline>
+  (function () {
+    var STORAGE_KEY = "rv-color-mode";
+
+    function resolvedTheme() {
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === "light" || saved === "dark") return saved;
+
+        // Legacy key: keep only an explicit dark choice; site default is dark.
+        var legacy = localStorage.getItem("theme");
+        if (legacy === "dark") {
+          localStorage.setItem(STORAGE_KEY, "dark");
+          localStorage.removeItem("theme");
+          return "dark";
+        }
+        if (legacy === "light") {
+          localStorage.removeItem("theme");
+        }
+        return "dark";
+      } catch (e) {
+        return "dark";
+      }
+    }
+
+    function syncToggleLabels() {
+      var theme =
+        document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      var label =
+        theme === "dark"
+          ? "Dark mode on. Switch to light mode"
+          : "Light mode on. Switch to dark mode";
+      document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+        btn.setAttribute("aria-label", label);
+      });
+    }
+
+    function applyTheme() {
+      var theme = resolvedTheme();
+      document.documentElement.setAttribute("data-theme", theme);
+      syncToggleLabels();
+    }
+
+    function saveTheme(theme) {
+      try {
+        localStorage.setItem(STORAGE_KEY, theme);
+        localStorage.removeItem("theme");
+      } catch (e) {}
+    }
+
+    applyTheme();
+
+    if (!window.__siteThemeBound) {
+      window.__siteThemeBound = true;
+
+      document.addEventListener("click", function (event) {
+        var target = event.target;
+        if (!target || typeof target.closest !== "function") return;
+
+        var btn = target.closest("[data-theme-toggle]");
+        if (!btn) return;
+
+        var cur =
+          document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        var next = cur === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        saveTheme(next);
+        syncToggleLabels();
+      });
+
+      document.addEventListener("astro:before-swap", function (event) {
+        var doc = event.newDocument;
+        if (!doc) return;
+        doc.documentElement.setAttribute("data-theme", resolvedTheme());
+      });
+
+      document.addEventListener("astro:after-swap", applyTheme);
+      document.addEventListener("astro:page-load", applyTheme);
+      window.addEventListener("pageshow", applyTheme);
+    }
+  })();
+</script>

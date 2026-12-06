@@ -1,0 +1,61 @@
+---
+import type { NavItem } from "../types/header";
+
+interface Props {
+  currentPath: string;
+  mainNav: readonly NavItem[];
+  moreNav: readonly NavItem[];
+}
+
+const { currentPath, mainNav, moreNav } = Astro.props;
+
+function isActivePath(href: string) {
+  return currentPath === href || (href !== "/" && currentPath.startsWith(href.replace(/\/$/, "")));
+}
+---
+
+<nav class="header-nav hidden lg:flex flex-1 justify-center items-center gap-0.5 min-w-0" aria-label="Main">
+  {
+    mainNav.map((item) => {
+      const active = isActivePath(item.href);
+      return (
+        <a
+          href={item.href}
+          title={item.hint}
+          class:list={["header-nav__link", active && "header-nav__link--active"]}
+          aria-current={active ? "page" : undefined}
+        >
+          <span class="header-nav__link-label">{item.label}</span>
+          <span class="header-nav__link-glow" aria-hidden="true"></span>
+        </a>
+      );
+    })
+  }
+  <details class="header-nav__explore">
+    <summary class="header-nav__link header-nav__explore-btn">
+      <span class="header-nav__link-label">Explore</span>
+      <svg
+        class="header-nav__chevron"
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+      </svg>
+    </summary>
+    <div class="header-nav__dropdown" role="menu">
+      <div class="header-nav__dropdown-inner">
+        {
+          moreNav.map((item) => (
+            <a href={item.href} title={item.hint} role="menuitem" class="header-nav__dropdown-link">
+              <span class="header-nav__dropdown-title">{item.label}</span>
+              <span class="header-nav__dropdown-hint">{item.hint}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </details>
+</nav>

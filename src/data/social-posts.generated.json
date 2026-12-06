@@ -1,0 +1,53 @@
+{
+  "syncedAt": "2026-12-06T01:47:51.401Z",
+  "source": {
+    "linkedin": null,
+    "x": "https://r.jina.ai/https://x.com/VermaRishabh"
+  },
+  "linkedin": [
+    {
+      "id": "linkedin-google-wayfair-book-2024",
+      "platform": "linkedin",
+      "date": "2024-01-22",
+      "text": "My chapter as a Googler concluded—I am joining Wayfair as Senior Engineering Manager and releasing Visual Studio Extensibility Development, written during Google’s paternity leave.",
+      "href": "https://www.linkedin.com/posts/rishabhverma_visual-studio-extensibility-development-activity-7155229155561762817-FZ3l"
+    },
+    {
+      "id": "linkedin-vs-extensibility-2e-2024",
+      "platform": "linkedin",
+      "date": "2024-02-24",
+      "text": "Second edition of Visual Studio Extensibility Development—for Visual Studio 2022, including ChatGPT integration—is now available.",
+      "href": "https://www.linkedin.com/posts/rishabhverma_authorlife-technicalwriting-visualstudio-activity-7167151079158210560-uY20"
+    },
+    {
+      "id": "linkedin-dotnetcore2-book-2018",
+      "platform": "linkedin",
+      "date": "2018-03-21",
+      "text": "Happy and excited to announce that my book .NET Core 2.0 By Example is published and available.",
+      "href": "https://www.linkedin.com/posts/rishabhverma_happy-and-excited-to-announce-that-my-book-activity-6382281271254581248-kejj"
+    }
+  ],
+  "x": [
+    {
+      "id": "x-modiji-birthday-2025",
+      "platform": "x",
+      "date": "2025-09-17",
+      "text": "One of the best and greatest things to have ever happened to Bharat post-independence—our Hon’ble Prime Minister Shri Narendramodi ji. Wishing you a very happy birthday.",
+      "href": "https://x.com/VermaRishabh/status/1968160856581239058"
+    },
+    {
+      "id": "x-kumbh-2025",
+      "platform": "x",
+      "date": "2025-02-09",
+      "text": "Started for Maha Kumbh from Bengaluru—grateful to be among millions of Indian Sanatanis making the journey.",
+      "href": "https://x.com/VermaRishabh/status/1888312144493781025"
+    },
+    {
+      "id": "x-freecodecamp-csharp-2023",
+      "platform": "x",
+      "date": "2023-09-26",
+      "text": "Earned the Foundational C# with Microsoft certification via freeCodeCamp—grateful for accessible learning paths that keep the .NET ecosystem open.",
+      "href": "https://x.com/VermaRishabh/status/1706521760357646357"
+    }
+  ]
+}

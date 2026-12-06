@@ -1,0 +1,133 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import ContentCard from "../../components/ContentCard.astro";
+import WritingTopicNav from "../../components/WritingTopicNav.astro";
+import WritingLearningSection from "../../components/WritingLearningSection.astro";
+import { getCollection } from "astro:content";
+import { topics } from "../../data/topics";
+import { buildWritingArchive } from "../../utils/writing";
+import { writingPage } from "../../data/secondaryPages";
+import { writingNav } from "../../data/navigation";
+
+const title = writingNav.label;
+const { description } = writingPage;
+const articles = await getCollection("articles");
+const perspectives = await getCollection("perspectives");
+const archive = buildWritingArchive(articles, perspectives);
+const articleCount = archive.length;
+---
+
+<PageLayout
+  title={title}
+  description={description}
+  path="/writing/"
+  eyebrow={writingNav.label}
+  wide
+  compact
+  descriptionFullWidth
+>
+  <div class="writing-hub hub-page not-prose">
+    <WritingTopicNav topics={topics} variant="dense" />
+
+    <WritingLearningSection variant="compact" />
+
+    <section class="writing-hub__archive writing-archive-band" aria-labelledby="writing-archive-heading">
+      <div class="writing-archive-band__head">
+        <div class="writing-archive-band__titles">
+          <h2 id="writing-archive-heading" class="writing-archive-band__title">Archive</h2>
+          <p class="writing-archive-band__meta">
+            {articleCount} {articleCount === 1 ? "piece" : "pieces"}
+          </p>
+        </div>
+        <a href="/rss.xml" class="writing-archive-band__rss" title="Subscribe via RSS">
+          RSS
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <ul class="writing-archive-band__list" role="list">
+        {
+          archive.map((item) => (
+            <li>
+              <ContentCard
+                href={item.href}
+                title={item.title}
+                description={item.description}
+                meta={item.readingTime}
+                tags={item.tags}
+                density="compact"
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .writing-hub {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: -0.5rem;
+    width: 100%;
+  }
+
+  .writing-hub > :global(* + *) {
+    margin-top: clamp(1rem, 2vw, 1.35rem);
+    padding-top: clamp(1rem, 2vw, 1.35rem);
+    border-top: 1px solid color-mix(in srgb, var(--border) 93%, var(--accent));
+  }
+
+  .writing-hub :global(.writing-section__head) {
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 94%, var(--accent));
+  }
+
+  .writing-hub :global(.writing-section__lead) {
+    margin-top: 0.3rem;
+    font-size: 0.875rem;
+    line-height: 1.48;
+    max-width: none;
+  }
+
+  .writing-hub :global(.secondary-section-title) {
+    font-size: clamp(1.05rem, 1.45vw, 1.22rem);
+  }
+
+  .writing-hub :global(.writing-section__count) {
+    margin-left: 0.45rem;
+    padding-left: 0;
+    border-left: none;
+    vertical-align: middle;
+    font-size: 0.6rem;
+  }
+
+  .writing-hub :global(.secondary-panels) {
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 768px) {
+    .writing-hub :global(.secondary-panels) {
+      gap: 0.75rem;
+    }
+  }
+
+  .writing-hub :global(.secondary-panel) {
+    padding: clamp(0.85rem, 1.6vw, 1.05rem);
+    border-radius: 0.85rem;
+  }
+
+  .writing-hub :global(.secondary-panel .secondary-section-title) {
+    font-size: 0.98rem;
+  }
+
+  .writing-hub :global(.secondary-list) {
+    margin-top: 0.55rem;
+    font-size: 0.8125rem;
+    line-height: 1.48;
+  }
+
+</style>

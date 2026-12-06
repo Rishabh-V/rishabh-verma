@@ -1,0 +1,43 @@
+---
+import { mainNav, moreNav, headerSocialLinks } from "../data/navigation";
+import ThemeToggle from "./ThemeToggle.astro";
+import MobileNav from "./MobileNav";
+import HeaderBrand from "./HeaderBrand.astro";
+import HeaderNav from "./HeaderNav.astro";
+import { profile } from "../data/profile";
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  ...mainNav.map((item) => ({ href: item.href, label: item.label })),
+  ...moreNav.map((item) => ({ href: item.href, label: item.label })),
+];
+---
+
+<header class="sticky top-0 z-50 border-b border-[var(--border)]/60 bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-2xl">
+  <div class="shell flex items-center justify-between gap-4 py-4">
+    <HeaderBrand
+      name={profile.name}
+      portraitSrc={profile.portrait.intro}
+      portraitAlt={profile.portrait.heroAlt}
+      socials={headerSocialLinks.map((s) => ({
+        href: s.href,
+        label: s.label,
+        key: s.key as "github" | "linkedin" | "x",
+      }))}
+    />
+    <HeaderNav
+      currentPath={pathname}
+      mainNav={mainNav.map((item) => ({ href: item.href, label: item.label, hint: item.hint }))}
+      moreNav={moreNav.map((item) => ({ href: item.href, label: item.label, hint: item.hint }))}
+    />
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="/contact/" class="header-nav__cta hidden md:inline-flex">
+        <span class="header-nav__cta-label">Contact</span>
+        <span class="header-nav__cta-shine" aria-hidden="true"></span>
+      </a>
+      <ThemeToggle />
+      <MobileNav client:media="(max-width: 1023px)" items={navItems} currentPath={pathname} />
+    </div>
+  </div>
+</header>

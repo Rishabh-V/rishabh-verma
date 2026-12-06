@@ -1,0 +1,52 @@
+---
+import ContentCard from "./ContentCard.astro";
+import { writingNav } from "../data/navigation";
+import type { WritingCard } from "../utils/writing";
+
+interface Props {
+  currentPath: string;
+  archive: WritingCard[];
+}
+
+const { currentPath, archive } = Astro.props;
+const items = archive.filter((item) => item.href !== currentPath).slice(0, 4);
+---
+
+{
+  items.length > 0 && (
+    <aside class="article-more writing-archive-band" aria-labelledby="article-more-heading">
+      <div class="writing-archive-band__head">
+        <h2 id="article-more-heading" class="writing-archive-band__title">
+          More from {writingNav.label}
+        </h2>
+        <a href={writingNav.href} class="writing-archive-band__rss">
+          {writingNav.hubNavLabel}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <ul class="writing-archive-band__list" role="list">
+        {items.map((item) => (
+          <li>
+            <ContentCard
+              href={item.href}
+              title={item.title}
+              description={item.description}
+              meta={item.readingTime}
+              tags={item.tags}
+              density="compact"
+            />
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+<style>
+  .article-more {
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+    padding-top: clamp(1.1rem, 2.2vw, 1.35rem);
+    border-top: 1px solid color-mix(in srgb, var(--border) 90%, var(--accent));
+    width: 100%;
+  }
+</style>

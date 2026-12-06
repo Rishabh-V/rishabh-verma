@@ -1,0 +1,203 @@
+---
+import { brandMottoParts } from "../data/profile";
+
+interface Props {
+  variant?: "hero" | "hero-grid" | "section";
+  class?: string;
+}
+
+const { variant = "hero", class: className } = Astro.props;
+const Tag = variant === "section" ? "h2" : "p";
+const isGrid = variant === "hero-grid" || variant === "section";
+---
+
+<Tag
+  class:list={["brand-motto", `brand-motto--${variant}`, className]}
+  aria-label={brandMottoParts.map((p) => `${p.stem}-${p.suffix}`).join(", ")}
+>
+  <span class="brand-motto__list">
+    {
+      brandMottoParts.map((part, index) => (
+        <>
+          {!isGrid && index > 0 && (
+            <span class="brand-motto__sep" aria-hidden="true">
+              ·
+            </span>
+          )}
+          <span class="brand-motto__phrase">
+            <span class="brand-motto__stem">{part.stem}</span>
+            {variant === "section" ? (
+              <span class="brand-motto__suffix">
+                <span class="brand-motto__suffix-hy" aria-hidden="true">-</span>
+                {part.suffix}
+              </span>
+            ) : isGrid ? (
+              <span class="brand-motto__suffix">{part.suffix}</span>
+            ) : (
+              <span class="brand-motto__suffix">-{part.suffix}</span>
+            )}
+          </span>
+        </>
+      ))
+    }
+  </span>
+</Tag>
+
+<style is:global>
+  .brand-motto {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .brand-motto__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+
+  .brand-motto__phrase {
+    display: inline-flex;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+
+  .brand-motto__stem {
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .brand-motto__suffix {
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+
+  .brand-motto__sep {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: color-mix(in srgb, var(--muted) 55%, var(--border));
+    user-select: none;
+  }
+
+  /* Hero — legacy inline (unused on homepage) */
+  .brand-motto--hero {
+    margin-top: 1.35rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid color-mix(in srgb, var(--border) 85%, var(--accent));
+    max-width: 36rem;
+  }
+
+  .brand-motto--hero .brand-motto__list {
+    gap: 0.35rem 0.55rem;
+    row-gap: 0.5rem;
+  }
+
+  .brand-motto--hero .brand-motto__phrase {
+    font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+    line-height: 1.35;
+  }
+
+  .brand-motto--hero .brand-motto__sep {
+    font-size: 0.7rem;
+    padding-inline: 0.2rem;
+    transform: translateY(-0.05em);
+  }
+
+  /* Hero grid — three balanced pillars */
+  .brand-motto--hero-grid .brand-motto__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    width: 100%;
+  }
+
+  .brand-motto--hero-grid .brand-motto__phrase {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    white-space: normal;
+    min-height: 100%;
+    padding: 0.85rem 0.9rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--border) 90%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .brand-motto--hero-grid .brand-motto__stem {
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .brand-motto--hero-grid .brand-motto__suffix {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  }
+
+  @media (max-width: 639px) {
+    .brand-motto--hero-grid .brand-motto__list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Section — larger type, three-column rhythm on wide screens */
+  .brand-motto--section {
+    font-size: clamp(1.65rem, 3.8vw, 2.65rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    max-width: min(100%, 52rem);
+  }
+
+  .brand-motto--section .brand-motto__list {
+    gap: 0.65rem 0.85rem;
+  }
+
+  .brand-motto--section .brand-motto__sep {
+    font-size: 0.55em;
+    padding-inline: 0.12em;
+    opacity: 0.85;
+  }
+
+  @media (min-width: 768px) {
+    .brand-motto--section .brand-motto__list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 1.75rem;
+      align-items: stretch;
+    }
+
+    .brand-motto--section .brand-motto__sep {
+      display: none;
+    }
+
+    .brand-motto--section .brand-motto__phrase {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      padding-inline-start: 1.1rem;
+      padding-block: 0.15rem 0.25rem;
+      border-inline-start: 2px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+    }
+
+    .brand-motto--section .brand-motto__suffix {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 0.58em;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-motto--section .brand-motto__suffix-hy {
+      margin-inline-end: 0.05em;
+      opacity: 0.7;
+    }
+  }
+</style>

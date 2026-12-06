@@ -1,16 +1,163 @@
 ---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CinematicHero from "../components/hero/CinematicHero.astro";
+import SectionShell from "../components/SectionShell.astro";
+import BookCard from "../components/BookCard.astro";
+import WritingByTopic from "../components/WritingByTopic.astro";
+import RevealStagger from "../components/motion/RevealStagger";
+import ContactCtaMotion from "../components/motion/ContactCtaMotion";
+import CareerTimeline from "../components/CareerTimeline";
+import { profile, publishedBooks, amazonAuthorUrl } from "../data/profile";
+import { booksNav } from "../data/navigation";
+import { topicHubs, focusPillars, writingNav } from "../data/navigation";
+import { careerRoles } from "../data/career";
+import { careerPage } from "../data/secondaryPages";
+import { getCollection } from "astro:content";
+import { buildWritingTopicGroups, pickFeaturedArticle } from "../utils/writing";
+
+const articles = (await getCollection("articles")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const perspectives = await getCollection("perspectives");
+const featuredArticle = pickFeaturedArticle(articles);
+const writingByTopic = buildWritingTopicGroups(articles, perspectives);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  title="Rishabh Verma"
+  description={profile.tagline}
+  path="/"
+  preloadImage={profile.portrait.hero}
+>
+  <CinematicHero featuredArticle={featuredArticle} />
+
+  <SectionShell
+    id="books"
+    index="01"
+    kicker="Published author"
+    title={profile.homeBooksTitle}
+    lead={profile.homeBooksLead}
+  >
+    <ul class="grid gap-5 md:grid-cols-2 not-prose list-none p-0 m-0" role="list">
+      {publishedBooks.map((book) => (
+        <BookCard book={book} />
+      ))}
+    </ul>
+    <p class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <a href={booksNav.href} class="text-[var(--accent)] font-medium">Full bibliography →</a>
+      <a href="/about/" class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">About →</a>
+      <a
+        href={amazonAuthorUrl}
+        class="text-[var(--accent)] font-medium"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        All books on Amazon.in →
+      </a>
+    </p>
+  </SectionShell>
+
+  <SectionShell
+    id="career"
+    index="02"
+    kicker="Career"
+    title={profile.homeCareerTitle}
+    class="border-y border-[var(--border)] home-career-section"
+  >
+    <div class="home-career not-prose">
+      <p class="home-career__lead">{careerPage.timelineLead}</p>
+      <CareerTimeline client:visible roles={careerRoles} compact />
+      <a href="/career/" class="inline-flex mt-10 text-[var(--accent)] font-medium">Full timeline →</a>
+    </div>
+  </SectionShell>
+
+  <SectionShell
+    id="writing"
+    index="03"
+    kicker={writingNav.label}
+    title={profile.homeWritingTitle}
+    lead={profile.homeWritingLead}
+    leadOneLine
+    class="bg-[color-mix(in_srgb,var(--surface)_22%,var(--bg))]"
+  >
+    <WritingByTopic groups={writingByTopic} />
+    <div class="not-prose mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a href={writingNav.href} class="text-[var(--accent)] font-medium">{writingNav.homeCta}</a>
+      <a href="/writing/#ai" class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">
+        AI &amp; technology →
+      </a>
+      <a href="/writing/#learning" class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">
+        Learning syllabus →
+      </a>
+    </div>
+  </SectionShell>
+
+  <SectionShell
+    id="capabilities"
+    index="04"
+    kicker="Capabilities"
+    title="Architecture, craft, and everything between."
+    lead="How I organize my work as a builder and leader."
+    class="bg-[color-mix(in_srgb,var(--surface)_35%,var(--bg))]"
+  >
+    <RevealStagger client:visible className="bento not-prose" staggerBy={0.09}>
+      {topicHubs.map((hub, hi) => (
+        <a href={hub.href} class:list={["bento-cell group block", hi === 0 ? "bento-cell--hero" : "bento-cell--tall"]}>
+          <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">{hub.tag}</p>
+          <h3 class="mt-4 font-display text-3xl lg:text-4xl font-semibold tracking-tight group-hover:text-[var(--accent)] transition">
+            {hub.label}
+          </h3>
+          <p class="mt-3 max-w-md text-[var(--muted)] leading-relaxed">{hub.blurb}</p>
+          <span class="mt-8 inline-flex text-sm text-[var(--ink)] group-hover:translate-x-1 transition">Enter hub →</span>
+        </a>
+      ))}
+      {focusPillars.map((pillar, i) => (
+        <div class:list={["bento-cell", i < 2 ? "bento-cell--quarter" : "bento-cell--third"]}>
+          <h3 class="font-display text-lg font-semibold tracking-tight text-[var(--ink)]">{pillar.title}</h3>
+          <p class="mt-2 text-sm text-[var(--muted)] leading-relaxed">{pillar.description}</p>
+        </div>
+      ))}
+    </RevealStagger>
+  </SectionShell>
+
+  <section id="contact-cta" class="relative py-28 lg:py-36 overflow-hidden border-t border-[var(--border)]">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,var(--hero-glow),transparent_70%)]" aria-hidden="true"></div>
+    <ContactCtaMotion client:visible>
+      <div class="shell relative text-center">
+        <p data-cta-part class="font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--accent)]">Contact</p>
+        <h2 data-cta-part class="mt-5 font-display text-4xl md:text-6xl font-semibold tracking-tight text-balance max-w-3xl mx-auto leading-[1.02]">
+          {profile.homeContactHeadline}
+        </h2>
+        <p data-cta-part class="mt-6 text-lg text-[var(--muted)] max-w-lg mx-auto">
+          {profile.homeContactLead}
+        </p>
+        <div data-cta-part class="mt-10 flex flex-wrap justify-center gap-4">
+          <a href="/contact/" class="rounded-full bg-[var(--accent)] px-8 py-4 text-sm font-semibold text-[var(--color-midnight)] hover:brightness-110 transition hover:scale-[1.03] active:scale-[0.98]">
+            Contact
+          </a>
+        </div>
+      </div>
+    </ContactCtaMotion>
+  </section>
+
+  <SectionShell
+    id="how-i-build"
+    index="05"
+    kicker={profile.homeHowIBuildKicker}
+    title={profile.homeHowIBuildTitle}
+    lead={profile.homeHowIBuildLead}
+    tight
+    class="home-leadership-section border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_22%,var(--bg))]"
+  >
+    <RevealStagger client:visible className="home-leadership not-prose" staggerBy={0.06}>
+      <p class="home-leadership__belief">{profile.aboutBelief}</p>
+      <div class="home-leadership__columns">
+        {profile.aboutNarrative.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+      <p class="home-leadership__outcome">{profile.aboutOutcome}</p>
+    </RevealStagger>
+    <p class="not-prose home-leadership__footer">
+      <a href="/about/" class="text-[var(--accent)] font-medium">Full story on About →</a>
+    </p>
+  </SectionShell>
+</BaseLayout>

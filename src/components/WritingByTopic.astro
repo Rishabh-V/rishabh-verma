@@ -1,0 +1,45 @@
+---
+import ContentCard from "./ContentCard.astro";
+import type { WritingTopicGroup } from "../utils/writing";
+
+interface Props {
+  groups: WritingTopicGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<div class="writing-by-topic not-prose space-y-14">
+  {
+    groups.map((group) => (
+      <section aria-labelledby={`topic-${group.topicSlug}`}>
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+          <div>
+            <h3 id={`topic-${group.topicSlug}`} class="font-display text-2xl font-semibold tracking-tight text-[var(--ink)]">
+              {group.label}
+            </h3>
+            <p class="mt-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--muted)]">
+              {group.items.length} {group.items.length === 1 ? "piece" : "pieces"}
+            </p>
+          </div>
+          <a href={group.href} class="text-sm font-medium text-[var(--accent)] hover:underline underline-offset-4">
+            Topic hub →
+          </a>
+        </div>
+        <ul class="grid gap-5 md:grid-cols-2" role="list">
+          {group.items.map((item) => (
+            <li>
+              <ContentCard
+                href={item.href}
+                title={item.title}
+                description={item.description}
+                meta={item.readingTime}
+                tags={item.tags}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

@@ -1,0 +1,281 @@
+---
+import BookCard from "./BookCard.astro";
+import { amazonAuthorUrl, publishedBooks } from "../data/books";
+import { booksNav, careerNav, relatedHubLinks } from "../data/navigation";
+import { booksPage } from "../data/secondaryPages";
+
+interface Props {
+  variant?: "page" | "embed";
+}
+
+const { variant = "page" } = Astro.props;
+const isEmbed = variant === "embed";
+const headingId = isEmbed ? "about-books-heading" : "books-catalog-heading";
+const heading = isEmbed ? booksNav.label : "Published books";
+const bookCount = publishedBooks.length;
+---
+
+<section class:list={["books-hub", isEmbed && "books-hub--embed hub-embed"]} aria-labelledby={headingId}>
+  <div class="books-hub__head hub-embed__head">
+    <div class="books-hub__row">
+      <h2 id={headingId} class="secondary-section-title">
+        {heading}
+        {isEmbed && (
+          <span class="books-hub__count">
+            {bookCount} {bookCount === 1 ? "title" : "titles"}
+          </span>
+        )}
+      </h2>
+      {
+        !isEmbed && (
+          <nav class="secondary-nav" aria-label="Related pages">
+            {relatedHubLinks.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))}
+            <a href={careerNav.href}>{careerNav.label}</a>
+          </nav>
+        )
+      }
+      {
+        isEmbed && (
+          <div class="books-hub__actions">
+            <a href={amazonAuthorUrl} target="_blank" rel="noopener noreferrer">
+              Amazon.in
+            </a>
+            <span class="books-hub__actions-dot" aria-hidden="true">·</span>
+            <a href={booksNav.href}>Bibliography</a>
+          </div>
+        )
+      }
+    </div>
+    <p class="books-hub__lead">
+      {isEmbed ? booksPage.aboutTeaser : booksPage.lead}
+      {
+        !isEmbed && (
+          <span class="writing-section__count">
+            {bookCount} {bookCount === 1 ? "title" : "titles"}
+          </span>
+        )
+      }
+    </p>
+    {
+      !isEmbed && (
+        <a href={amazonAuthorUrl} class="books-hub__amazon" target="_blank" rel="noopener noreferrer">
+          Author page on Amazon.in →
+        </a>
+      )
+    }
+  </div>
+
+  {
+    isEmbed ? (
+      <ul class="books-shelf" role="list">
+        {publishedBooks.map((book) => (
+          <li>
+            <a
+              class="books-shelf__item"
+              href={book.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                class="books-shelf__cover"
+                src={book.coverUrl}
+                alt=""
+                width="96"
+                height="128"
+                loading="lazy"
+              />
+              <span class="books-shelf__title">{book.title}</span>
+              <span class="books-shelf__meta">
+                {book.publisher}
+                {book.year ? ` · ${book.year}` : ""}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <ul class="books-hub__grid" role="list">
+        {publishedBooks.map((book) => (
+          <BookCard book={book} />
+        ))}
+      </ul>
+    )
+  }
+</section>
+
+<style>
+  .books-hub:not(.books-hub--embed) .books-hub__head {
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 92%, var(--accent));
+  }
+
+  .books-hub__head {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.15rem;
+  }
+
+  .books-hub__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  .books-hub__lead {
+    margin: 0.6rem 0 0;
+    max-width: none;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .books-hub__amazon {
+    display: inline-flex;
+    margin-top: 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .books-hub__amazon:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .books-hub__grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  @media (min-width: 768px) {
+    .books-hub__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  .books-hub--embed .books-hub__head {
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .books-hub--embed .books-hub__lead {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .books-hub__count {
+    margin-left: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    vertical-align: middle;
+  }
+
+  .books-hub__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .books-hub__actions a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .books-hub__actions a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .books-hub__actions-dot {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .books-shelf {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.65rem;
+  }
+
+  @media (min-width: 900px) {
+    .books-shelf {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+  }
+
+  .books-shelf__item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: 100%;
+    padding: 0.65rem 0.7rem 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--border) 90%, var(--accent));
+    background: color-mix(in srgb, var(--surface) 32%, var(--bg));
+    text-decoration: none;
+    color: inherit;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .books-shelf__item:hover {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    background: color-mix(in srgb, var(--surface) 48%, var(--bg));
+    transform: translateY(-1px);
+  }
+
+  .books-shelf__cover {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: clamp(4.5rem, 11vw, 5.75rem);
+    margin-inline: auto;
+    object-fit: contain;
+    border-radius: 0.35rem;
+    box-shadow: 0 6px 20px -10px color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+
+  .books-shelf__title {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-wrap: pretty;
+  }
+
+  .books-shelf__meta {
+    margin-top: 0.25rem;
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+</style>

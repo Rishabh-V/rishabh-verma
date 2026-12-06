@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleHeader from "../../components/ArticleHeader.astro";
+import ShlokaPanel from "../../components/ShlokaPanel.astro";
+import { breadcrumbSchema } from "../../utils/schema";
+import { devotion } from "../../data/devotion";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("realizations");
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const {
+  title,
+  description,
+  sourceRef,
+  sanskrit,
+  transliteration,
+  translation,
+  verses,
+  sourceKind,
+  vedabaseUrl,
+  vedabaseLinks,
+} = entry.data;
+const path = `/life-lessons/${entry.id}/`;
+const kindLabel = devotion.sourceKindLabels[sourceKind] ?? sourceKind;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  schemaExtra={breadcrumbSchema([
+    { name: devotion.pageTitle, path: devotion.path },
+    { name: title, path },
+  ])}
+>
+  <div class="shell article-shell page-shell--compact">
+    <article class="article-document not-prose">
+      <ArticleHeader
+        variant="document"
+        title={title}
+        description={description}
+        eyebrow={{ href: devotion.path, label: devotion.pageTitle }}
+        eyebrowSuffix={sourceKind ? kindLabel : undefined}
+        metaAccent
+      />
+
+      <ShlokaPanel
+        class="!my-6"
+        sourceRef={sourceRef}
+        sanskrit={sanskrit}
+        transliteration={transliteration}
+        translation={translation}
+        verses={verses}
+        vedabaseUrl={vedabaseUrl}
+        vedabaseLinks={vedabaseLinks}
+      />
+
+      <div class="prose-site prose-site--document">
+        <h2 class="!mt-0 !text-[var(--ink)] font-display text-xl font-semibold tracking-tight">Reflection</h2>
+        <Content />
+      </div>
+
+      <p class="not-prose mt-10 pt-6 border-t border-[var(--border)]">
+        <a href={devotion.path} class="secondary-text-link">← All life lessons</a>
+      </p>
+    </article>
+  </div>
+
+  <style>
+    .article-shell {
+      width: min(100% - 1.25rem, 82.5rem);
+      max-width: 100%;
+    }
+
+    .article-document {
+      width: 100%;
+      max-width: none;
+    }
+  </style>
+</BaseLayout>

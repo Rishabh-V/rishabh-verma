@@ -1,0 +1,93 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import ArticleHeader from "../components/ArticleHeader.astro";
+import WritingArticleMore from "../components/WritingArticleMore.astro";
+import { writingNav } from "../data/navigation";
+import type { WritingCard } from "../utils/writing";
+
+interface Eyebrow {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  schemaExtra?: object | object[];
+  eyebrow?: Eyebrow;
+  eyebrowSuffix?: string;
+  meta?: string;
+  metaAccent?: boolean;
+  currentPath: string;
+  archive?: WritingCard[];
+  datePublished?: string;
+  dateModified?: string;
+  articleSection?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  schemaExtra,
+  eyebrow = { href: writingNav.href, label: writingNav.label },
+  eyebrowSuffix,
+  meta,
+  metaAccent,
+  currentPath,
+  archive = [],
+  datePublished,
+  dateModified,
+  articleSection,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  schemaExtra={schemaExtra}
+  ogType="article"
+  article={
+    datePublished
+      ? {
+          publishedTime: datePublished,
+          modifiedTime: dateModified ?? datePublished,
+          author: "Rishabh Verma",
+          section: articleSection,
+        }
+      : undefined
+  }
+>
+  <div class="shell article-shell page-shell--compact">
+    <article class="article-document not-prose">
+      <ArticleHeader
+        variant="document"
+        title={title}
+        description={description}
+        eyebrow={eyebrow}
+        eyebrowSuffix={eyebrowSuffix}
+        meta={meta}
+        metaAccent={metaAccent}
+      />
+      <div class="prose-site prose-site--document">
+        <slot />
+      </div>
+      <WritingArticleMore currentPath={currentPath} archive={archive} />
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-shell {
+    width: min(100% - 1.25rem, 82.5rem);
+    max-width: 100%;
+  }
+
+  .article-document {
+    width: 100%;
+    max-width: none;
+  }
+
+</style>

@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from "astro:content";
+import ArticleDocumentLayout from "../../layouts/ArticleDocumentLayout.astro";
+import { breadcrumbSchema } from "../../utils/schema";
+import { writingNav } from "../../data/navigation";
+import { getTopicBySlug } from "../../data/topics";
+import { buildWritingArchive } from "../../utils/writing";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("perspectives");
+  const articles = await getCollection("articles");
+  const perspectives = await getCollection("perspectives");
+  const archive = buildWritingArchive(articles, perspectives);
+  return entries
+    .filter((entry) => !entry.data.draft)
+    .map((entry) => ({
+      params: { slug: entry.id },
+      props: { entry, archive },
+    }));
+}
+
+const { entry, archive } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, primaryTopic } = entry.data;
+const topicLabel = primaryTopic ? getTopicBySlug(primaryTopic)?.label : undefined;
+const path = `/perspectives/${entry.id}/`;
+---
+
+<ArticleDocumentLayout
+  title={title}
+  description={description}
+  path={path}
+  currentPath={path}
+  archive={archive}
+  eyebrowSuffix={topicLabel}
+  metaAccent
+  schemaExtra={breadcrumbSchema([
+    { name: writingNav.label, path: writingNav.href },
+    { name: title, path },
+  ])}
+>
+  <Content />
+</ArticleDocumentLayout>
