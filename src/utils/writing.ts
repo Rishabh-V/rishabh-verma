@@ -2,6 +2,7 @@ import type { CollectionEntry } from "astro:content";
 import { writingNav } from "../data/navigation";
 import { getTopicBySlug, topics, type TopicSlug } from "../data/topics";
 import { readingTimeForSlug } from "./readTime";
+import { withBase } from "./paths";
 
 export type ArticleEntry = CollectionEntry<"articles">;
 export type PerspectiveEntry = CollectionEntry<"perspectives">;
@@ -25,7 +26,7 @@ export type WritingTopicGroup = {
 
 function articleToCard(article: ArticleEntry): WritingCard {
   return {
-    href: `/writing/${article.id}/`,
+    href: withBase(`/writing/${article.id}/`),
     title: article.data.title,
     description: article.data.description,
     readingTime: readingTimeForSlug(article.id),
@@ -37,7 +38,7 @@ function articleToCard(article: ArticleEntry): WritingCard {
 
 function perspectiveToCard(entry: PerspectiveEntry): WritingCard {
   return {
-    href: `/perspectives/${entry.id}/`,
+    href: withBase(`/perspectives/${entry.id}/`),
     title: entry.data.title,
     description: entry.data.description,
     tags: entry.data.tags,

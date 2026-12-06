@@ -13,13 +13,14 @@ export type SeoProps = {
   };
 };
 
-const SITE = "https://rishabh-verma.in";
+import { withSiteUrl } from "./paths";
+
 const DEFAULT_IMAGE = "/images/og-default.svg";
 
 export function canonicalUrl(path = "/"): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   const withSlash = normalized.endsWith("/") ? normalized : `${normalized}/`;
-  return `${SITE}${withSlash}`;
+  return withSiteUrl(withSlash);
 }
 
 export function pageTitle(title: string): string {
@@ -29,7 +30,7 @@ export function pageTitle(title: string): string {
 
 export function seoTags(props: SeoProps) {
   const url = canonicalUrl(props.path ?? "/");
-  const image = props.image ? `${SITE}${props.image}` : `${SITE}${DEFAULT_IMAGE}`;
+  const image = withSiteUrl(props.image ?? DEFAULT_IMAGE);
   const ogType = props.ogType ?? "website";
   return {
     title: pageTitle(props.title),
@@ -53,7 +54,4 @@ export function seoTags(props: SeoProps) {
   };
 }
 
-export function withSiteUrl(path: string) {
-  const base = "https://rishabh-verma.in";
-  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
-}
+export { withSiteUrl } from "./paths";

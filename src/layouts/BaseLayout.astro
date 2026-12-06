@@ -13,6 +13,7 @@ import { profile } from "../data/profile";
 import { writingNav } from "../data/navigation";
 import type { SeoProps } from "../utils/seo";
 import { seoTags, withSiteUrl } from "../utils/seo";
+import { withBase } from "../utils/paths";
 import { personSchema, websiteSchema, jsonLdString } from "../utils/schema";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -50,11 +51,11 @@ const schemas = [personSchema(), websiteSchema(), ...(schemaExtra ? (Array.isArr
       title={`${profile.name} — ${writingNav.label}`}
       href={withSiteUrl("/rss.xml")}
     />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" href={withBase("/favicon.ico")} sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href={withBase("/favicon-32x32.png")} />
+    <link rel="icon" type="image/png" sizes="16x16" href={withBase("/favicon-16x16.png")} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase("/apple-touch-icon.png")} />
+    <link rel="manifest" href={withBase("/site.webmanifest")} />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content={seo.og.title} />
@@ -82,7 +83,7 @@ const schemas = [personSchema(), websiteSchema(), ...(schemaExtra ? (Array.isArr
     <meta name="twitter:image" content={seo.twitter.image} />
     {
       preloadImage && (
-        <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+        <link rel="preload" as="image" href={withBase(preloadImage)} fetchpriority="high" />
       )
     }
     <script type="application/ld+json" set:html={jsonLdString(schemas)} />

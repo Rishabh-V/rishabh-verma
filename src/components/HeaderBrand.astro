@@ -1,5 +1,6 @@
 ---
 import type { HeaderSocial } from "../types/header";
+import { withBase } from "../utils/paths";
 
 interface Props {
   name: string;
@@ -15,7 +16,7 @@ const last = parts.length > 1 ? parts[parts.length - 1] : "";
 ---
 
 <div class="header-brand">
-  <a href="/" class="header-brand__home">
+  <a href={withBase("/")} class="header-brand__home">
     <span class="header-brand__avatar-wrap">
       <span class="header-brand__ring" aria-hidden="true"></span>
       <img

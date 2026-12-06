@@ -1,3 +1,4 @@
+import { withBase } from "../utils/paths";
 import generated from "./media-coverage.generated.json";
 
 export type MediaCoverageItem = {
@@ -50,7 +51,16 @@ function enrichItem(item: MediaCoverageItem): MediaCoverageItem {
       return "";
     })();
   const resolvedOutlet = item.outlet || outlet;
-  return { ...item, title, excerpt: decodeHtml(item.excerpt || item.title), outlet: resolvedOutlet };
+  const href = item.href.startsWith("/") ? withBase(item.href) : item.href;
+  const thumb = item.thumb.startsWith("/") ? withBase(item.thumb) : item.thumb;
+  return {
+    ...item,
+    title,
+    excerpt: decodeHtml(item.excerpt || item.title),
+    outlet: resolvedOutlet,
+    href,
+    thumb,
+  };
 }
 
 export const mediaCoverageItems: MediaCoverageItem[] = [...(generated.items as MediaCoverageItem[])]

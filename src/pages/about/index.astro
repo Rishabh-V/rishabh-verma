@@ -3,6 +3,7 @@ import PageLayout from "../../layouts/PageLayout.astro";
 import PortraitFrame from "../../components/PortraitFrame.astro";
 import { profile } from "../../data/profile";
 import { devotion } from "../../data/devotion";
+import { withBase } from "../../utils/paths";
 import { aboutExploreLinks } from "../../data/navigation";
 import AboutRecognition from "../../components/AboutRecognition.astro";
 import CareerHubSection from "../../components/CareerHubSection.astro";
@@ -73,7 +74,7 @@ const description = profile.aboutPageDescription;
       <p class="about-personal__body">
         I study the Bhagavad Gita and write privately about what it teaches—discipline, equanimity, and work done
         without attachment to outcome. You can read a curated slice on{" "}
-        <a href={devotion.path} class="about-personal__link">{devotion.pageTitle}</a>.
+        <a href={withBase(devotion.path)} class="about-personal__link">{devotion.pageTitle}</a>.
       </p>
     </div>
   </aside>

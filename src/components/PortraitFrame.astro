@@ -7,7 +7,11 @@ interface Props {
   variant?: "hero" | "editorial";
 }
 
+import { withBase } from "../utils/paths";
+
 const { src, alt, class: className, priority = false, variant = "editorial" } = Astro.props;
+const imageSrc = withBase(src);
+const placeholderSrc = withBase("/images/placeholders/portrait-placeholder.svg");
 ---
 
 <figure class:list={["relative m-0 w-full", className]}>
@@ -23,7 +27,7 @@ const { src, alt, class: className, priority = false, variant = "editorial" } = 
     {variant === "hero" ? (
       <div class="hero-portrait-aspect">
         <img
-          src={src}
+          src={imageSrc}
           alt={alt}
           class="hero-portrait-img"
           loading={priority ? "eager" : "lazy"}
@@ -31,18 +35,18 @@ const { src, alt, class: className, priority = false, variant = "editorial" } = 
           fetchpriority={priority ? "high" : undefined}
           width="800"
           height="1000"
-          onerror="this.src='/images/placeholders/portrait-placeholder.svg'"
+          onerror={`this.src='${placeholderSrc}'`}
         />
       </div>
     ) : (
       <div class="w-full aspect-[5/6]">
         <img
-          src={src}
+          src={imageSrc}
           alt={alt}
           class="h-full w-full object-cover object-[center_24%] hover:scale-105 transition duration-700"
           loading={priority ? "eager" : "lazy"}
           decoding="async"
-          onerror="this.src='/images/placeholders/portrait-placeholder.svg'; this.classList.add('object-cover')"
+          onerror={`this.src='${placeholderSrc}'; this.classList.add('object-cover')`}
         />
       </div>
     )}

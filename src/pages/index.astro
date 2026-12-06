@@ -14,6 +14,7 @@ import { careerRoles } from "../data/career";
 import { careerPage } from "../data/secondaryPages";
 import { getCollection } from "astro:content";
 import { buildWritingTopicGroups, pickFeaturedArticle } from "../utils/writing";
+import { withBase } from "../utils/paths";
 
 const articles = (await getCollection("articles")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const perspectives = await getCollection("perspectives");
@@ -43,7 +44,7 @@ const writingByTopic = buildWritingTopicGroups(articles, perspectives);
     </ul>
     <p class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
       <a href={booksNav.href} class="text-[var(--accent)] font-medium">Full bibliography →</a>
-      <a href="/about/" class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">About →</a>
+      <a href={withBase("/about/")} class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">About →</a>
       <a
         href={amazonAuthorUrl}
         class="text-[var(--accent)] font-medium"
@@ -65,7 +66,7 @@ const writingByTopic = buildWritingTopicGroups(articles, perspectives);
     <div class="home-career not-prose">
       <p class="home-career__lead">{careerPage.timelineLead}</p>
       <CareerTimeline client:visible roles={careerRoles} compact />
-      <a href="/career/" class="inline-flex mt-10 text-[var(--accent)] font-medium">Full timeline →</a>
+      <a href={withBase("/career/")} class="inline-flex mt-10 text-[var(--accent)] font-medium">Full timeline →</a>
     </div>
   </SectionShell>
 
@@ -81,10 +82,10 @@ const writingByTopic = buildWritingTopicGroups(articles, perspectives);
     <WritingByTopic groups={writingByTopic} />
     <div class="not-prose mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
       <a href={writingNav.href} class="text-[var(--accent)] font-medium">{writingNav.homeCta}</a>
-      <a href="/writing/#ai" class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">
+      <a href={withBase("/writing/#ai")} class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">
         AI &amp; technology →
       </a>
-      <a href="/writing/#learning" class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">
+      <a href={withBase("/writing/#learning")} class="text-[var(--muted)] hover:text-[var(--accent)] text-sm font-medium transition">
         Learning syllabus →
       </a>
     </div>
@@ -130,7 +131,7 @@ const writingByTopic = buildWritingTopicGroups(articles, perspectives);
           {profile.homeContactLead}
         </p>
         <div data-cta-part class="mt-10 flex flex-wrap justify-center gap-4">
-          <a href="/contact/" class="rounded-full bg-[var(--accent)] px-8 py-4 text-sm font-semibold text-[var(--color-midnight)] hover:brightness-110 transition hover:scale-[1.03] active:scale-[0.98]">
+          <a href={withBase("/contact/")} class="rounded-full bg-[var(--accent)] px-8 py-4 text-sm font-semibold text-[var(--color-midnight)] hover:brightness-110 transition hover:scale-[1.03] active:scale-[0.98]">
             Contact
           </a>
         </div>
@@ -157,7 +158,7 @@ const writingByTopic = buildWritingTopicGroups(articles, perspectives);
       <p class="home-leadership__outcome">{profile.aboutOutcome}</p>
     </RevealStagger>
     <p class="not-prose home-leadership__footer">
-      <a href="/about/" class="text-[var(--accent)] font-medium">Full story on About →</a>
+      <a href={withBase("/about/")} class="text-[var(--accent)] font-medium">Full story on About →</a>
     </p>
   </SectionShell>
 </BaseLayout>

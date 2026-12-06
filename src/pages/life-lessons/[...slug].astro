@@ -5,6 +5,7 @@ import ArticleHeader from "../../components/ArticleHeader.astro";
 import ShlokaPanel from "../../components/ShlokaPanel.astro";
 import { breadcrumbSchema } from "../../utils/schema";
 import { devotion } from "../../data/devotion";
+import { withBase } from "../../utils/paths";
 
 export async function getStaticPaths() {
   const entries = await getCollection("realizations");
@@ -47,7 +48,7 @@ const kindLabel = devotion.sourceKindLabels[sourceKind] ?? sourceKind;
         variant="document"
         title={title}
         description={description}
-        eyebrow={{ href: devotion.path, label: devotion.pageTitle }}
+        eyebrow={{ href: withBase(devotion.path), label: devotion.pageTitle }}
         eyebrowSuffix={sourceKind ? kindLabel : undefined}
         metaAccent
       />
@@ -69,7 +70,7 @@ const kindLabel = devotion.sourceKindLabels[sourceKind] ?? sourceKind;
       </div>
 
       <p class="not-prose mt-10 pt-6 border-t border-[var(--border)]">
-        <a href={devotion.path} class="secondary-text-link">← All life lessons</a>
+        <a href={withBase(devotion.path)} class="secondary-text-link">← All life lessons</a>
       </p>
     </article>
   </div>

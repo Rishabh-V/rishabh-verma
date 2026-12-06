@@ -5,6 +5,7 @@ import MobileNav from "./MobileNav";
 import HeaderBrand from "./HeaderBrand.astro";
 import HeaderNav from "./HeaderNav.astro";
 import { profile } from "../data/profile";
+import { withBase } from "../utils/paths";
 
 const pathname = Astro.url.pathname;
 
@@ -32,7 +33,7 @@ const navItems = [
       moreNav={moreNav.map((item) => ({ href: item.href, label: item.label, hint: item.hint }))}
     />
     <div class="flex items-center gap-2 shrink-0">
-      <a href="/contact/" class="header-nav__cta hidden md:inline-flex">
+      <a href={withBase("/contact/")} class="header-nav__cta hidden md:inline-flex">
         <span class="header-nav__cta-label">Contact</span>
         <span class="header-nav__cta-shine" aria-hidden="true"></span>
       </a>

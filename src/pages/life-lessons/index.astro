@@ -3,6 +3,7 @@ import PageLayout from "../../layouts/PageLayout.astro";
 import ContentCard from "../../components/ContentCard.astro";
 import { devotion } from "../../data/devotion";
 import { getCollection } from "astro:content";
+import { withBase } from "../../utils/paths";
 
 const items = (await getCollection("realizations")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const {
@@ -62,7 +63,7 @@ const count = items.length;
             {items.map((entry) => (
               <li>
                 <ContentCard
-                  href={`/life-lessons/${entry.id}/`}
+                  href={withBase(`/life-lessons/${entry.id}/`)}
                   title={entry.data.title}
                   description={entry.data.description}
                   meta={entry.data.sourceRef}

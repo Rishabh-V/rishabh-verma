@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { projectsNav, writingNav } from "../data/navigation";
+import { withBase } from "../utils/paths";
 ---
 
 <BaseLayout title="Page not found" description="This page doesn't exist." path="/404/" noindex>
@@ -13,12 +14,12 @@ import { projectsNav, writingNav } from "../data/navigation";
       The route you requested is not here. Start from the homepage or one of the hubs below.
     </p>
     <nav class="secondary-nav mt-10" aria-label="Helpful links">
-      <a href="/">Home</a>
+      <a href={withBase("/")}>Home</a>
       <a href={writingNav.href}>{writingNav.label}</a>
       <a href={projectsNav.href}>{projectsNav.label}</a>
-      <a href="/about/">About</a>
+      <a href={withBase("/about/")}>About</a>
     </nav>
-    <a href="/" class="mt-8 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--color-midnight)] hover:brightness-110 transition">
+    <a href={withBase("/")} class="mt-8 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--color-midnight)] hover:brightness-110 transition">
       Back to home
     </a>
   </section>

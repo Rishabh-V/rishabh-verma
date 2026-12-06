@@ -7,6 +7,7 @@ import { getCollection } from "astro:content";
 import { topics } from "../../data/topics";
 import { buildWritingArchive } from "../../utils/writing";
 import { writingPage } from "../../data/secondaryPages";
+import { withBase } from "../../utils/paths";
 import { writingNav } from "../../data/navigation";
 
 const title = writingNav.label;
@@ -39,7 +40,7 @@ const articleCount = archive.length;
             {articleCount} {articleCount === 1 ? "piece" : "pieces"}
           </p>
         </div>
-        <a href="/rss.xml" class="writing-archive-band__rss" title="Subscribe via RSS">
+        <a href={withBase("/rss.xml")} class="writing-archive-band__rss" title="Subscribe via RSS">
           RSS
           <span aria-hidden="true">→</span>
         </a>

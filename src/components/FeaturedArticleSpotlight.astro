@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import { topicLabelForArticle } from "../utils/writing";
 import { readingTimeForSlug } from "../utils/readTime";
+import { withBase } from "../utils/paths";
 
 interface Props {
   article: CollectionEntry<"articles">;
@@ -12,7 +13,7 @@ const { article, layout = "stack" } = Astro.props;
 const { title, description } = article.data;
 const readingTime = readingTimeForSlug(article.id);
 const category = topicLabelForArticle(article);
-const href = `/writing/${article.id}/`;
+const href = withBase(`/writing/${article.id}/`);
 ---
 
 <article class:list={["featured-article", layout === "banner" && "featured-article--banner"]}>

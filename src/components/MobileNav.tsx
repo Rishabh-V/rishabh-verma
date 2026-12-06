@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { animate, stagger } from "motion";
+import { withBase } from "../utils/paths";
 
 type NavItem = { href: string; label: string };
 
@@ -184,7 +185,7 @@ export default function MobileNav({ items, currentPath }: Props) {
             </nav>
             <div className="border-t border-[var(--border)] p-5">
               <a
-                href="/contact/"
+                href={withBase("/contact/")}
                 onClick={close}
                 className="mobile-nav__cta flex w-full items-center justify-center rounded-full bg-[var(--accent)] py-3 text-sm font-semibold text-[var(--color-midnight)] shadow-[0_8px_24px_color-mix(in_srgb,var(--accent)_28%,transparent)]"
               >

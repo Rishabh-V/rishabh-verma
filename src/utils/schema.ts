@@ -1,13 +1,14 @@
 import { profile } from "../data/profile";
+import { withSiteUrl } from "./paths";
 
-const SITE = profile.domain;
+const siteHome = () => withSiteUrl("/");
 
 export function personSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
     name: profile.name,
-    url: SITE,
+    url: siteHome(),
     description: profile.tagline,
     jobTitle: "Senior Engineering Manager · Author · .NET Foundation",
     sameAs: [
@@ -23,7 +24,7 @@ export function websiteSchema() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: `${profile.name}`,
-    url: SITE,
+    url: siteHome(),
     description: profile.tagline,
     inLanguage: "en-IN",
     publisher: {
@@ -41,8 +42,8 @@ export function articleSchema(opts: {
   dateModified?: string;
   image?: string;
 }) {
-  const url = `${SITE}${opts.path}`;
-  const imageUrl = opts.image ? `${SITE}${opts.image}` : `${SITE}/images/og-default.svg`;
+  const url = withSiteUrl(opts.path);
+  const imageUrl = withSiteUrl(opts.image ?? "/images/og-default.svg");
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -59,12 +60,12 @@ export function articleSchema(opts: {
     author: {
       "@type": "Person",
       name: profile.name,
-      url: SITE,
+      url: siteHome(),
     },
     publisher: {
       "@type": "Person",
       name: profile.name,
-      url: SITE,
+      url: siteHome(),
     },
   };
 }
@@ -77,7 +78,7 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      item: `${SITE}${item.path}`,
+      item: withSiteUrl(item.path),
     })),
   };
 }
@@ -92,8 +93,8 @@ export function collectionPageSchema(opts: {
     "@type": "CollectionPage",
     name: opts.name,
     description: opts.description,
-    url: `${SITE}${opts.path}`,
-    isPartOf: { "@type": "WebSite", url: SITE },
+    url: withSiteUrl(opts.path),
+    isPartOf: { "@type": "WebSite", url: siteHome() },
   };
 }
 

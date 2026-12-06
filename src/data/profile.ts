@@ -1,3 +1,4 @@
+import { withBase } from "../utils/paths";
 import { projectsNav, writingNav } from "./navigation";
 import { writingPage } from "./secondaryPages";
 
@@ -81,8 +82,8 @@ export const profile = {
     secondary: { label: writingNav.label, hint: writingNav.hint, href: writingNav.href },
   },
   portrait: {
-    hero: "/images/profile/hero.jpg",
-    intro: "/images/profile/intro.jpg",
+    hero: withBase("/images/profile/hero.jpg"),
+    intro: withBase("/images/profile/intro.jpg"),
     heroAlt: "Rishabh Verma — professional portrait",
     introAlt: "Rishabh Verma — editorial portrait",
   },

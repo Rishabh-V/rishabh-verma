@@ -1,9 +1,13 @@
+import { withBase } from "../utils/paths";
+
+const p = (path: string) => withBase(path);
+
 /** Set when a real résumé PDF is in `public/` (e.g. `/resume.pdf`). Until then, footer hides the link. */
 export const resumeHref: string | null = null;
 
 /** Canonical label + path for `/projects/` (use everywhere—nav, CTAs, eyebrows). */
 export const projectsNav = {
-  href: "/projects/",
+  href: p("/projects/"),
   label: "Projects",
   hint: "GitHub repositories",
   pageDescription:
@@ -12,19 +16,19 @@ export const projectsNav = {
 
 /** Canonical label + path for `/writing/` (URLs stay `/writing/`; brand name is Field notes). */
 export const careerNav = {
-  href: "/career/",
+  href: p("/career/"),
   label: "Career",
   hint: "Timeline & roles",
 } as const;
 
 export const booksNav = {
-  href: "/books/",
+  href: p("/books/"),
   label: "Books",
   hint: "Technical authorship",
 } as const;
 
 export const writingNav = {
-  href: "/writing/",
+  href: p("/writing/"),
   label: "Field notes",
   hint: "Essays, topics & syllabus",
   archiveCta: "Full archive →",
@@ -40,7 +44,7 @@ export const writingNav = {
 export const mainNav = [
   { href: projectsNav.href, label: projectsNav.label, hint: projectsNav.hint },
   { href: writingNav.href, label: writingNav.label, hint: writingNav.hint },
-  { href: "/about/", label: "About", hint: "Story & leadership" },
+  { href: p("/about/"), label: "About", hint: "Story & leadership" },
 ] as const;
 
 /**
@@ -50,8 +54,8 @@ export const mainNav = [
 export const exploreNav = [
   { href: careerNav.href, label: careerNav.label, hint: careerNav.hint },
   { href: booksNav.href, label: booksNav.label, hint: booksNav.hint },
-  { href: "/life-lessons/", label: "Life lessons", hint: "Gita & reflection" },
-  { href: "/contact/", label: "Contact", hint: "Email, speaking, and links" },
+  { href: p("/life-lessons/"), label: "Life lessons", hint: "Gita & reflection" },
+  { href: p("/contact/"), label: "Contact", hint: "Email, speaking, and links" },
 ] as const;
 
 export const moreNav = exploreNav;
@@ -62,7 +66,7 @@ export const moreNav = exploreNav;
 export const relatedHubLinks = [
   { href: writingNav.href, label: writingNav.label, hint: writingNav.hint },
   { href: projectsNav.href, label: projectsNav.label, hint: projectsNav.hint },
-  { href: "/about/", label: "About", hint: "Story & leadership" },
+  { href: p("/about/"), label: "About", hint: "Story & leadership" },
 ] as const;
 
 /** About page “Explore this site” grid. */
@@ -71,28 +75,28 @@ export const aboutExploreLinks = [
   { href: booksNav.href, label: booksNav.label, hint: "Apress · Packt · BPB" },
   { href: writingNav.href, label: writingNav.label, hint: writingNav.hint },
   { href: projectsNav.href, label: projectsNav.label, hint: projectsNav.hint },
-  { href: "/contact/", label: "Contact", hint: "Say hello" },
+  { href: p("/contact/"), label: "Contact", hint: "Say hello" },
 ] as const;
 
 export const footerLinks = [
   { href: projectsNav.href, label: projectsNav.label },
   { href: writingNav.href, label: writingNav.label },
-  { href: "/updates/", label: "Updates" },
-  { href: "/about/", label: "About" },
+  { href: p("/updates/"), label: "Updates" },
+  { href: p("/about/"), label: "About" },
   { href: careerNav.href, label: careerNav.label },
   { href: booksNav.href, label: booksNav.label },
-  { href: "/contact/", label: "Contact" },
+  { href: p("/contact/"), label: "Contact" },
 ] as const;
 
 export const topicHubs = [
   {
-    href: "/system-design/",
+    href: p("/system-design/"),
     label: "System Design",
     tag: "Architecture",
     blurb: "Trade-offs, scale, and platforms that survive org change.",
   },
   {
-    href: "/software-engineering/",
+    href: p("/software-engineering/"),
     label: "Software Engineering",
     tag: "Craft",
     blurb: "Roslyn, .NET, extensibility, and engineering velocity as a product.",

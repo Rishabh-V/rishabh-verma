@@ -5,6 +5,7 @@ import type { Topic, TopicSlug } from "../../data/topics";
 import type { CollectionEntry } from "astro:content";
 import { projectsNav, writingNav } from "../../data/navigation";
 import { readingTimeForSlug } from "../../utils/readTime";
+import { withBase } from "../../utils/paths";
 
 interface Props {
   topic: Topic;
@@ -31,7 +32,7 @@ const hubItems: HubItem[] = [
   ...articles
     .filter((a) => matchesTopic(a, topic.slug) && !a.data.draft)
     .map((a) => ({
-      href: `/writing/${a.id}/`,
+      href: withBase(`/writing/${a.id}/`),
       title: a.data.title,
       description: a.data.description,
       meta: readingTimeForSlug(a.id),
@@ -41,7 +42,7 @@ const hubItems: HubItem[] = [
   ...perspectives
     .filter((p) => matchesTopic(p, topic.slug))
     .map((p) => ({
-      href: `/perspectives/${p.id}/`,
+      href: withBase(`/perspectives/${p.id}/`),
       title: p.data.title,
       description: p.data.description,
       tags: p.data.tags ?? [],

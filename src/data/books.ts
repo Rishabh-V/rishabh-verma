@@ -1,13 +1,17 @@
+import { withBase } from "../utils/paths";
+
+const cover = (path: string) => withBase(path);
+
 /** Amazon.in author store */
 export const amazonAuthorUrl =
   "https://www.amazon.in/stores/author/B07C6WTBV6/allbooks" as const;
 
 /** Covers live in /public/images/books (hotlinking Packt CDN is blocked in browsers). */
 const covers = {
-  vsExtensibility2nd: "/images/books/vs-extensibility-2nd.png",
-  vsExtensibility1st: "/images/books/vs-extensibility-1st.png",
-  parallelProgramming: "/images/books/parallel-programming.jpg",
-  netCore2ByExample: "/images/books/netcore-2-by-example.jpg",
+  vsExtensibility2nd: cover("/images/books/vs-extensibility-2nd.png"),
+  vsExtensibility1st: cover("/images/books/vs-extensibility-1st.png"),
+  parallelProgramming: cover("/images/books/parallel-programming.jpg"),
+  netCore2ByExample: cover("/images/books/netcore-2-by-example.jpg"),
 } as const;
 
 export type PublishedBook = {

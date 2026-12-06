@@ -1,5 +1,6 @@
 ---
 import { socialLinks, footerLinks, resumeHref } from "../data/navigation";
+import { withBase } from "../utils/paths";
 import { profile } from "../data/profile";
 const year = new Date().getFullYear();
 ---
@@ -8,7 +9,7 @@ const year = new Date().getFullYear();
   <div class="shell py-5 md:py-6">
     <div class="footer-line text-sm" aria-label="Site footer">
       <a
-        href="/"
+        href={withBase("/")}
         class="footer-line__name font-display font-semibold tracking-tight text-[var(--ink)] hover:text-[var(--accent)] transition shrink-0 no-underline"
       >
         {profile.name}

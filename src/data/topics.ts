@@ -1,3 +1,5 @@
+import { withBase } from "../utils/paths";
+
 export type TopicSlug =
   | "system-design"
   | "software-engineering"
@@ -68,7 +70,10 @@ export const topics: Topic[] = [
     description: "Continuous learning, research interests, and exploration.",
     seoDescription: "Learning and research notes.",
   },
-];
+].map((topic) => ({
+  ...topic,
+  hubPath: withBase(topic.hubPath),
+}));
 
 export const secondaryTopics = topics.filter((t) => !t.topLevelNav);
 
