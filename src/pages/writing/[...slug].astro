@@ -20,7 +20,7 @@ export async function getStaticPaths() {
 
 const { entry, archive } = Astro.props;
 const { Content } = await render(entry);
-const { title, description, date, topics } = entry.data;
+const { title, description, date, topics, coverImage } = entry.data;
 const readingTime = readingTimeForSlug(entry.id);
 const path = `/writing/${entry.id}/`;
 const dateLabel = date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -36,12 +36,14 @@ const topicSection = topics?.[0];
   meta={`${dateLabel}${readingTime ? ` · ${readingTime}` : ""}`}
   datePublished={date.toISOString()}
   articleSection={topicSection}
+  image={coverImage}
   schemaExtra={[
     articleJsonLd({
       title,
       description,
       path,
       datePublished: date.toISOString(),
+      image: coverImage,
     }),
     breadcrumbSchema([
       { name: writingNav.label, path: writingNav.href },

@@ -24,6 +24,7 @@ interface Props {
   datePublished?: string;
   dateModified?: string;
   articleSection?: string;
+  image?: string;
 }
 
 const {
@@ -40,6 +41,7 @@ const {
   datePublished,
   dateModified,
   articleSection,
+  image,
 } = Astro.props;
 ---
 
@@ -47,6 +49,7 @@ const {
   title={title}
   description={description}
   path={path}
+  image={image}
   schemaExtra={schemaExtra}
   ogType="article"
   article={
