@@ -19,6 +19,8 @@ const articleSchema = z.object({
   /** Homepage hero spotlight; falls back to newest published article */
   featured: z.boolean().default(false),
   readingTime: z.string().optional(),
+  /** Open Graph / JSON-LD hero (path under `public/`, e.g. `/images/writing/cover.jpg`) */
+  coverImage: z.string().optional(),
   primaryTopic: topicEnum.optional(),
   topics: z.array(topicEnum).optional(),
 });

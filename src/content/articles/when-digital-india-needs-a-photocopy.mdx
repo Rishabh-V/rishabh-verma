@@ -1,0 +1,483 @@
+---
+title: "When Digital India Needs a Photocopy"
+description: "What a passport renewal taught me about data consistency and system reliability."
+date: 2026-12-23
+tags:
+  [
+    distributed-systems,
+    system-design,
+    observability,
+    digilocker,
+    aadhaar,
+    passport-seva,
+    integration,
+    trust,
+    public-infrastructure,
+    data-contracts,
+  ]
+primaryTopic: system-design
+topics: [system-design, technology-strategy]
+draft: false
+featured: true
+coverImage: "/images/writing/digital-india-photocopy-address-ledger.png"
+---
+## The irony of going digital
+
+We live in an age where governments are digitising services, documents live in digital wallets, APIs connect institutions, and paperless transactions are the promise.
+
+Yet, during my passport renewal, I found myself in a rather ironic situation: **I had to make three visits to a passport office because the address on one verification path didn't match what I could see everywhere else.**
+
+Here's what happened.
+
+I moved from Hyderabad to Bengaluru a couple of years ago, so I updated my Aadhaar address through the official UIDAI process. Once the update was complete, I opened DigiLocker, refreshed my Aadhaar using OTP authentication, and checked the document.
+
+Everything looked right.
+
+The address was updated to Bengaluru. Even the Aadhaar PDF downloaded directly from DigiLocker's Issued Documents section reflected the new address.
+
+So far, so good.
+
+I then applied for passport renewal, entered my new Bengaluru address and headed to the Passport Seva Kendra with all the necessary documents.
+
+At the counter, I was asked to link DigiLocker with my passport application. It seemed like a sensible thing to do. Why carry documents around when they can be securely shared digitally?
+
+I agreed.
+
+And that's when things took an unexpected turn.
+
+During document verification, the Aadhaar address retrieved through the linked DigiLocker workflow appeared to be my old Hyderabad address.
+
+I was surprised. I had checked the document before leaving home. I even had the updated, digitally signed Aadhaar PDF and printout with me. And my DigiLocker app showed the Aadhaar with Bengaluru address.
+
+I showed it to the officials, hoping this would be a simple misunderstanding.
+
+But it wasn't that simple.
+
+The updated document I had downloaded wasn't accepted as an alternative while the linked DigiLocker document was being used for verification. I was asked for any other address proof, which I had not brought—Aadhaar was the proof I had planned around. My application was put on hold until an override from the Assistant Passport Officer (APO) could be authorised.
+
+And so began a series of visits I hadn't planned for.
+
+I went back, tried to get the discrepancy resolved by logging a support ticket with DigiLocker, followed steps shared by them and made another visit. The issue still remained.
+
+It was only during my third visit, when the APO intervened and authorised an override, that things finally moved forward.
+
+My passport was issued the very next day after my interview.
+
+I genuinely appreciate the Passport Seva team, particularly the APO, for stepping in and helping resolve the matter.
+
+But I couldn't help thinking about the irony.
+
+Had I not linked DigiLocker, I could simply have presented my latest digitally signed Aadhaar and proceeded with the process. The very integration intended to make document sharing easier had, in my experience, added complexity and three physical visits.
+
+And that got me thinking.
+
+**How can integrations designed to make our lives easier end up creating more work for the person they're supposed to help?**
+
+I don't have access to the underlying technical logs, so I cannot say exactly where the discrepancy originated. This isn't about pointing fingers at any particular organisation.
+
+But as someone who has spent years building software systems, I couldn't help looking at this experience through an engineering lens.
+
+And the lessons go well beyond passport applications.
+
+<figure class="figure--story">
+  <img
+    src="/images/writing/digital-india-photocopy-address-ledger.png"
+    alt="Four sources showed Bengaluru: UIDAI, DigiLocker, downloaded PDF, and passport application. Aadhaar fetched by Passport Seva Kendra showed stale Hyderabad."
+    width="1024"
+    height="524"
+    loading="eager"
+    fetchpriority="high"
+  />
+  <figcaption>Four sources said Bengaluru. One decided.</figcaption>
+</figure>
+
+<aside class="article-hypothesis" aria-label="Possible causes, not verified findings">
+  <p>Possible causes (hypothesis, not findings)</p>
+  <ul>
+    <li>A <strong>stale representation</strong> on the linked fetch at verification, while wallet and issued-PDF views showed the updated address.</li>
+    <li><strong>Different read paths</strong> after the same OTP refresh—the integration may have returned an older document reference, cached payload, or copy not invalidated when UIDAI changed.</li>
+    <li><strong>Verification rules while linked</strong>—the workflow treated the integration-sourced document as authoritative and did not accept my issuer-signed PDF as an equivalent fallback.</li>
+  </ul>
+</aside>
+
+<figure class="figure--story">
+  <img
+    src="/images/writing/when-digital-india-needs-a-photocopy.jpg"
+    alt="One-page summary: five-step journey from Aadhaar update through DigiLocker to Passport Seva Kendra mismatch; distributed ecosystem; hypothesis causes; observability gap; T.R.U.S.T. framework."
+    width="1024"
+    height="682"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>The journey, ecosystem, and engineering lens—in one view.</figcaption>
+</figure>
+
+<hr class="article-section-break" />
+
+## 1. Updated doesn't always mean up to date
+
+Imagine changing your delivery address in a shopping application.
+
+The application confirms the update. You place an order, but the delivery system still has your previous address.
+
+Your profile is correct. Your order isn't.
+
+In my case, UIDAI, my DigiLocker session, and the downloaded issued PDF looked like that profile—**Bengaluru**. The Aadhaar **fetched through the linked workflow at the Kendra** looked like the warehouse still dispatching to **Hyderabad**.
+
+This is a familiar challenge in distributed systems: **stale data**—often across **read paths**, not because every system is uniformly wrong.
+
+Modern applications rarely operate as one giant system. They are made up of multiple services, databases, caches and external platforms that communicate with each other.
+
+When information changes in one system, that change may not immediately reach every other system consuming it.
+
+There are several reasons this can happen:
+
+- **Caching:** An application may continue serving an older copy of information.
+- **Asynchronous processing:** Updates may travel through queues or background jobs and take time to propagate.
+- **Database replication:** Different database replicas may temporarily contain different versions of information.
+- **Multiple copies:** Different applications may maintain their own versions of the same data.
+
+The tricky part? Stale data can look perfectly valid—HTTP 200, correct-looking UI, outdated bytes.
+
+Re-authenticating with OTP established my identity in DigiLocker; it did not prove every downstream consumer had the same **revision** of my Aadhaar.
+
+<p class="article-takeaway"><strong>The engineering takeaway:</strong> Treat freshness as a first-class attribute: version or update time, propagation status, and which read path served the response. Do not infer sync from a successful login.</p>
+
+<hr class="article-section-break" />
+
+## 2. Who owns the truth?
+
+Here's a deceptively simple question:
+
+If three systems contain the same customer's address, which one should we trust?
+
+The system that originally captured it? The one that most recently updated it? Or the one currently serving the request?
+
+This is the source-of-truth problem.
+
+Consider a typical e-commerce platform:
+
+- The customer profile service owns the customer's current address.
+- The order service stores the delivery address captured when an order is placed.
+- The fulfilment service uses that address to process the shipment.
+- The logistics service maintains information required for delivery.
+
+All these systems may contain an address, but they don't necessarily represent the same business information.
+
+Changing your current residential address tomorrow shouldn't automatically change an order you placed yesterday.
+
+Passport renewal had a similar layering problem: **UIDAI** remained issuer of record, **DigiLocker** was how I accessed and shared the document, and once linked, **the integration fetch at verification** became what the counter treated as truth—even when I could show a newer issuer-signed copy. Issuer, channel, and consumption path are not the same ownership story.
+
+This is why simply declaring one database the source of truth isn't enough.
+
+Engineering teams need to establish:
+
+1. Who owns each piece of data?
+2. Who can modify it?
+3. Which systems consume it?
+4. How are changes propagated?
+5. What happens when two systems disagree?
+
+These agreements form the foundation of good data contracts.
+
+A data contract should define not just the structure of information, but also its ownership, meaning, quality expectations and freshness requirements.
+
+<p class="article-takeaway"><strong>The engineering takeaway:</strong> Make data ownership explicit. A system that owns information and a system that consumes information have different responsibilities. Don't leave that distinction to individual teams to figure out.</p>
+
+<hr class="article-section-break" />
+
+## 3. Connecting systems doesn't guarantee a connected experience
+
+We often celebrate integrations.
+
+A new API is launched. Two platforms are connected. A previously manual process becomes automated.
+
+But there's a question we don't ask often enough:
+
+**Did we actually make the end-to-end experience better?**
+
+Consider a simple payment scenario.
+
+Your shopping application sends a payment request. The payment provider processes it successfully. But the confirmation never reaches your application.
+
+Should you retry? Has your account been charged? Has the order been placed?
+
+Several individual components may have done their jobs, but the customer is left uncertain.
+
+This is the difference between component-level success and end-to-end success.
+
+<figure class="figure--section">
+  <img
+    src="/images/writing/digital-india-photocopy-source-of-truth.png"
+    alt="Linked UIDAI–DigiLocker–Passport path showed stale address at verification; signed Aadhaar not accepted while linked; APO override and next-day passport."
+    width="1024"
+    height="524"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>My renewal: linking DigiLocker changed which document counted—and recovery required a human.</figcaption>
+</figure>
+
+Every integration introduces dependencies, and every dependency introduces potential failure points.
+
+A good architecture needs to account for what happens when:
+
+- An external service becomes unavailable.
+- A downstream system returns outdated information.
+- An update takes longer than expected.
+- A response is lost even though the operation succeeded.
+- Two systems interpret the same information differently.
+
+Not every dependency should block an entire user journey. Some information can be updated asynchronously. Some operations can be retried safely. Others need an alternative verification path.
+
+For important transactions, techniques such as idempotency keys, controlled retries, timeouts and circuit breakers help prevent failures from cascading.
+
+<p class="article-takeaway"><strong>The engineering takeaway:</strong> Don't design integrations only for the happy path. Design the contract between systems to include failure behaviour, recovery expectations and clear ownership. Integration should establish trust between systems, not create blind dependency between them.</p>
+
+<hr class="article-section-break" />
+
+## 4. Green dashboards don't always mean happy users
+
+Your integration can log success—availability, latency, error rate—while the citizen still cannot **finish** the transaction. Component health and journey health are related; they are not the same thing.
+
+<figure class="figure--section">
+  <img
+    src="/images/writing/digital-india-photocopy-metrics.png"
+    alt="Dashboard API metrics versus citizen outcomes; north-star metric is transactions completed without manual intervention."
+    width="1024"
+    height="524"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>Green dashboards track components. Users measure whether the journey finished.</figcaption>
+</figure>
+
+| Technical metric | Outcome metric |
+| --- | --- |
+| API availability | Journey completion rate |
+| API latency | End-to-end completion time |
+| Synchronization lag | Data freshness at consumption |
+| API error rate | Verification failure rate |
+| Service uptime | Manual intervention rate |
+
+A 5% manual-intervention rate on verifications is an operational signal that uptime alone will miss. Pair outcome metrics with correlation IDs and tracing so you can answer: which version was fetched, what was shown at verification, and where the journey stalled—without exposing sensitive data in logs you do not protect.
+
+<p class="article-takeaway"><strong>The engineering takeaway:</strong> Pair component SLOs with journey completion and manual-intervention rates. If dashboards are green while users queue at a counter, you are measuring the wrong layer.</p>
+
+<hr class="article-section-break" />
+
+## 5. Failure is inevitable. Poor recovery is a design choice.
+
+No distributed system is perfect.
+
+Networks fail. Services become unavailable. Queues get delayed. Replicas lag. External dependencies change.
+
+We cannot eliminate every failure.
+
+But we can decide how much of that failure reaches the user.
+
+Think about two experiences.
+
+In the first, something goes wrong. You see a generic error, contact support, explain the problem, submit the same information again and wait.
+
+In the second, the system detects the problem, explains what happened, preserves your progress and offers an approved alternative.
+
+Both systems encountered a failure.
+
+But only one was designed to recover gracefully.
+
+This is where resilience engineering becomes important.
+
+A robust system should be able to:
+
+1. Detect a failure.
+2. Understand its impact.
+3. Prevent it from spreading.
+4. Offer a safe alternative where possible.
+5. Preserve the user's progress.
+6. Escalate to a human when necessary.
+7. Learn from the incident.
+
+Human intervention isn't necessarily a failure of automation. Some situations genuinely require judgement.
+
+But it should be an intentional part of the recovery design, not an undocumented workaround.
+
+Think about a payment that times out after the provider has actually processed it. A safe retry mechanism using idempotency can prevent a duplicate charge.
+
+Think about a document verification service that is temporarily unavailable. An approved alternative verification mechanism may allow the user to continue without compromising security.
+
+Think about a long-running workflow. Rather than asking the user to start over, preserve the transaction state and allow them to resume.
+
+<p class="article-takeaway"><strong>The engineering takeaway:</strong> Design recovery before you need it. A resilient system doesn't just know how to succeed. It knows how to fail without making the user pay for it.</p>
+
+<hr class="article-section-break" />
+
+## 6. The user should never become your middleware
+
+This is perhaps the biggest takeaway from my experience.
+
+When the linked fetch showed Hyderabad, I became the reconciliation layer: explaining the mismatch, returning without the “other” proof the desk now required, waiting on hold for an APO override. The technology failure and the **process failure** stacked—integration-sourced data was mandatory for verification, my signed PDF could not substitute, and policy left me circling the Kendra instead of closing the loop in one visit.
+
+That pattern is not unique to passports. Customers re-file the same data across departments; patients ferry reports between clinics; employees paste between tools because systems never agreed in the first place. Policy and security matter—but users rarely care whether the friction is “technical” or “procedural.” They need the task done.
+
+This is why I believe a fundamental principle of good engineering should be:
+
+> **The system should absorb complexity so that the user doesn't have to.**
+
+Before introducing an integration, ask:
+
+- Does it actually reduce the user's effort?
+- What happens when the information is incorrect or outdated?
+- Can the user recover without restarting?
+- Are we asking for information we already have?
+- Can support teams understand and resolve the issue?
+- Are we measuring the improvement in user experience?
+
+Those questions shift the conversation from shipping integrations to improving outcomes.
+
+<hr class="article-section-break" />
+
+## 7. TRUST: Five principles for building systems people can rely on
+
+My experience also got me thinking about a broader question:
+
+What makes a person trust a digital system?
+
+It's not just a polished interface, faster response times or the number of integrations behind it.
+
+Trust comes from consistently doing what the system promises, handling exceptions responsibly and making its behaviour understandable.
+
+I like to bring these ideas together through five principles: **TRUST**. If you cannot answer them honestly for a **mandatory** integration, you are not ready to remove the user's fallback paths.
+
+<figure class="figure--section">
+  <img
+    src="/images/writing/digital-india-photocopy-trust-framework.png"
+    alt="TRUST framework: Timeliness, Reliability, Understandability, Seamless recovery, Telemetry."
+    width="1024"
+    height="524"
+    loading="lazy"
+    decoding="async"
+  />
+</figure>
+
+<div class="article-trust-letter">
+
+### T — Timeliness
+
+Is the information fresh, consistent and available when needed?
+
+- Define data freshness expectations.
+- Track synchronization lag and versions.
+- Monitor cache freshness.
+- Distinguish stale data from missing or unavailable data.
+
+*Correct information delivered too late can be just as harmful as incorrect information.*
+
+### R — Reliability
+
+Does the system deliver the intended outcome, even when individual components fail?
+
+- Define end-to-end reliability objectives.
+- Use appropriate timeouts, retries and circuit breakers.
+- Design idempotent operations.
+- Test failure scenarios, not just happy paths.
+
+*A system is only as reliable as the journey it enables.*
+
+### U — Understandability
+
+Can we trace the data, decisions, dependencies and their origins?
+
+- Establish clear data ownership.
+- Maintain lineage for important data flows.
+- Use distributed tracing and correlation IDs.
+- Maintain meaningful audit trails.
+
+*If you cannot understand why a system behaved a certain way, you cannot reliably improve it.*
+
+### S — Seamless recovery
+
+Can the system recover gracefully without pushing complexity onto the user?
+
+- Provide secure fallback mechanisms.
+- Preserve user progress.
+- Support resumable workflows.
+- Make retries safe.
+- Provide clear human escalation paths.
+
+*Recovery is not an afterthought. It is part of the product experience.*
+
+### T — Telemetry
+
+Can we observe, measure and continuously improve actual outcomes?
+
+- Track end-to-end completion rates.
+- Measure manual intervention and fallback rates.
+- Monitor data freshness.
+- Correlate technical failures with business impact.
+
+*What we cannot observe, we cannot systematically improve.*
+
+</div>
+
+TRUST isn't a replacement for established architecture, security or reliability practices. It's a way of bringing them together around one central objective: earning the user's trust.
+
+<hr class="article-section-break" />
+
+## 8. What should engineering teams take away?
+
+If I had to distil this experience into a practical checklist for engineering teams, it would be this:
+
+| Ask yourself | What good looks like |
+| --- | --- |
+| Is our data fresh? | Versioning, timestamps and freshness monitoring |
+| Do we know who owns the data? | Explicit ownership and data contracts |
+| Do integrations handle failure? | Defined timeouts, retries and fallback paths |
+| Can we trace an issue end to end? | Correlation IDs, tracing and auditability |
+| Do we measure user success? | Journey completion and manual intervention metrics |
+| Can users recover easily? | Resumable workflows and controlled escalation |
+
+And one final question that I believe every engineering leader should ask:
+
+**If our integration fails tomorrow, how much of that failure will our users have to deal with?**
+
+That question can reveal more about the maturity of a system than another green dashboard.
+
+<hr class="article-section-break" />
+
+## Closing thoughts: Build systems that deserve to be trusted
+
+I eventually received my passport. The issue was resolved, and I'm grateful to the people who helped make that happen.
+
+But the experience stayed with me.
+
+It reminded me that some of the hardest engineering problems aren't always visible in architecture diagrams, deployment pipelines or service dashboards.
+
+Sometimes they appear at a counter, when a person carrying the right document is told that the system has something different.
+
+We still need faster, more available, more interconnected systems—and we also need to ask, with the same rigour, **whether the person depending on them can actually finish**.
+
+Look at the whole journey: how it fails, how it recovers, and who pays when it does not.
+
+<figure class="figure--square">
+  <img
+    src="/images/writing/digital-india-photocopy-pull-quote.png"
+    alt="If every component reports success but the user cannot complete the transaction, have you really built a reliable system? — Rishabh Verma"
+    width="1024"
+    height="946"
+    loading="lazy"
+    decoding="async"
+  />
+</figure>
+
+**Don't just build systems that work. Build systems that deserve to be trusted.**
+
+---
+
+*Personal experience in Bengaluru; root cause unverified. Observations about DigiLocker describe my linked workflow, not every Passport Seva path. Not affiliated with UIDAI, DigiLocker, or Passport Seva.*
+
+### Further reading
+
+- [DigiLocker](https://www.digilocker.gov.in/)
+- [Passport Seva](https://www.passportindia.gov.in/)
+- More [system design field notes](/system-design/)
